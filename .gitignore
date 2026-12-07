@@ -1,0 +1,46 @@
+# Environment files
+.env
+
+# Cryptographic keys and certificates
+*.key
+*.pem
+
+# Database files
+basededatos/*.db
+basededatos/*.sqlite
+
+# Backups
+backups/
+
+# Expedientes (working files)
+expedientes/
+
+# Docker secrets and credentials
+Dockerfile.secrets
+secrets/
+credentials/
+
+# OS temporary files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env.local
+
+# Node
+node_modules/
+/package-lock.json
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Backup logs specific
+scripts/backup.log
