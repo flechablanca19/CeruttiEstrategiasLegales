@@ -1,0 +1,28 @@
+# Authelia Configuration - Simplified for development
+file:
+  storage_path: /config
+
+authenticator:
+  # TOTP configuration for 2FA
+ ota:
+    - name: totp
+      label: "CEL V1 AI Env"
+      domain: "localhost"
+      code_length: 6
+      period: 30
+      algorithm: sha1
+
+  session:
+    # Session duration (2 hours)
+    idle: 120
+    remember_me: 60
+
+access_control:
+  # Allow local addresses without auth
+  default_policy: deny
+  rules:
+    - domain: "localhost"
+      policy: allow
+
+policy:
+  default_policy: deny

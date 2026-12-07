@@ -1,0 +1,88 @@
+# docker-compose.yml - OpenWebUI + Ollama + 2FA (Authelia)
+# Servicios para el entorno CEL V1 IA
+
+version: "3.8"
+
+networks:
+  celv1_net:
+    driver: bridge
+
+services:
+
+  # --- Ollama: LLM local con modelos de texto y visión ---
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - celv1_net
+
+  # --- OpenWebUI: Interfaz web de IA con autenticación 2FA ---
+  openwebui:
+    image: openwebui/openwebui:latest
+    container_name: openwebui
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    ports:
+      - "3000:8080"
+    environment:
+      - DEFAULT_MODE=o1_mini
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+      - DEFAULT_OPENROUTER_MODEL=anthropic/claude-3.5-sonnet
+      - AUTH_ENABLED=true
+      - LOG_LEVEL=info
+    volumes:
+      - openwebui_data:/data
+    networks:
+      - celv1_net
+
+  # --- Authelia: Capa de autenticación 2FA (TOTP) ---
+  authelia:
+    image: authelia/authhelia:latest
+    container_name: authelia
+    restart: unless-stopped
+    environment:
+      - DATABASE_TYPE=sqlite
+      - DATABASE_CONNECTION_STRING=/config/authelia.db
+      - SELF_SERVICE_CREATION_ENABLED=false
+      - SESSION_COOKIE_SAME_SITE=lax
+      - LOG_LEVEL=info
+    volumes:
+      - authelia_config:/config
+      - authelia_storage:/storage
+    networks:
+      - celv1_net
+
+  # --- Nginx: Proxy inverso con terminación TLS ---
+  nginx-proxy:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+      - ./caddy:/etc/caddy
+    depends_on:
+      - authelia
+    networks:
+      - celv1_net
+
+networks:
+  celv1_net:
+    external: false
+
+volumes:
+  ollama_models:
+  openwebui_data:
+  authelia_config:
+  authelia_storage:
