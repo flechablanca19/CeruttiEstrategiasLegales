@@ -243,13 +243,13 @@ if [ -d "$PIXEL_OFFICE_DIR" ]; then
     if [ -f "$PIXEL_OFFICE_DIR/.env" ]; then
         # Añadir configuración de puerto si no existe
         if ! grep -q "PIXEL_OFFICE_PORT" "$PIXEL_OFFICE_DIR/.env" 2>/dev/null; then
-            echo "PIXEL_OFFICE_PORT=8080" >> "$PIXEL_OFFICE_DIR/.env"
-            print_success "Configurado PIXEL_OFFICE_PORT=8080"
+            echo "PIXEL_OFFICE_PORT=9001" >> "$PIXEL_OFFICE_DIR/.env"
+            print_success "Configurado PIXEL_OFFICE_PORT=9001"
         fi
     else
         # Crear .env básico
-        echo "PIXEL_OFFICE_PORT=8080" > "$PIXEL_OFFICE_DIR/.env"
-        print_success "Creado .env de PixelOffice con puerto 8080"
+        echo "PIXEL_OFFICE_PORT=9001" > "$PIXEL_OFFICE_DIR/.env"
+        print_success "Creado .env de PixelOffice con puerto 8089"
     fi
 fi
 
@@ -654,9 +654,9 @@ echo -e "${GREEN}  CEL V1 AI ENV - INSTALACIÓN COMPLETADA${NC}"
 echo -e "${GREEN}========================================${NC}\n"
 
 echo -e "${BLUE}Directorio del proyecto:${NC} ${PROJECT_ROOT}"
-echo -e "${BLUE}OpenWebUI (con 2FA):${NC} http://localhost (a través de Nginx/Authelia)"
-echo -e "${BLUE}PixelOffice Monitor:${NC} http://localhost:8080 (o configurado en PIXEL_OFFICE_PORT)"
-echo -e "${BLUE}Ollama API:${NC} http://localhost:11434"
+echo -e "${BLUE}OpenWebUI (con 2FA):${NC} https://localhost (a través de Nginx/SSL en puertos 9080/9443)"
+echo -e "${BLUE}PixelOffice Monitor:${NC} http://localhost:9001 (o configurado en PIXEL_OFFICE_PORT)"
+echo -e "${BLUE}Ollama API:${NC} http://localhost:9143"
 echo -e "${BLUE}OpenRouter API:${NC} configurada via OPENROUTER_API_KEY en .env"
 echo -e "${BLUE}Base de Datos:${NC} ${DB_PATH}"
 echo -e "${BLUE}Cronjob Backups:${NC} Diario a las 03:00 AM"

@@ -1,10 +1,12 @@
-# Authelia Configuration - Simplified for development
+# Authelia Configuration - CEL V1 IA
+# Configuración con usuario soporte y 2FA TOTP
+
 file:
   storage_path: /config
 
 authenticator:
   # TOTP configuration for 2FA
- ota:
+  ota:
     - name: totp
       label: "CEL V1 AI Env"
       domain: "localhost"
@@ -12,10 +14,20 @@ authenticator:
       period: 30
       algorithm: sha1
 
-  session:
-    # Session duration (2 hours)
-    idle: 120
-    remember_me: 60
+  # Usuario configurado: soporte / soporte
+  local:
+    - username: soporte
+      password: "$apr1$rounds=656000$uJ4MyK$cCWscq3r8dz8YOdCW5Roc0"  # hash de 'soporte' con apr1
+      scopes:
+        - openid
+        - profile
+        - email
+        - groups
+
+session:
+  # Session duration (2 hours)
+  idle: 120
+  remember_me: 60
 
 access_control:
   # Allow local addresses without auth

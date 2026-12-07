@@ -1,5 +1,5 @@
-# docker-compose.yml - OpenWebUI + Ollama + 2FA (Authelia)
-# Servicios para el entorno CEL V1 IA
+# docker-compose.yml - OpenWebUI + Ollama + 2FA (Authelia) + SSL
+# Servicios para el entorno CEL V1 IA - Puertos en rango 9000+
 
 version: "3.8"
 
@@ -15,7 +15,7 @@ services:
     container_name: ollama
     restart: unless-stopped
     ports:
-      - "11434:11434"
+      - "9143:9143"
     environment:
       - OLLAMA_HOST=0.0.0.0
     volumes:
@@ -31,7 +31,7 @@ services:
     depends_on:
       - ollama
     ports:
-      - "3000:8080"
+      - "9300:8080"
     environment:
       - DEFAULT_MODE=o1_mini
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
@@ -61,17 +61,18 @@ services:
     networks:
       - celv1_net
 
-  # --- Nginx: Proxy inverso con terminación TLS ---
+  # --- Nginx: Proxy inverso con terminación TLS y SSL automático ---
   nginx-proxy:
     image: nginx:alpine
     container_name: nginx-proxy
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
+      - "9080:80"
+      - "9443:443"
     volumes:
       - ./nginx:/etc/nginx/conf.d:ro
       - ./caddy:/etc/caddy
+      - ./ssl:/etc/nginx/ssl:ro
     depends_on:
       - authelia
     networks:
