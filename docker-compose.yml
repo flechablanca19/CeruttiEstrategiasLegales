@@ -1,8 +1,6 @@
 # docker-compose.yml - OpenWebUI + Ollama + 2FA (Authelia) + SSL
 # Servicios para el entorno CEL V1 IA - Puertos en rango 9000+
 
-version: "3.8"
-
 networks:
   celv1_net:
     driver: bridge
@@ -15,53 +13,86 @@ services:
     container_name: ollama
     restart: unless-stopped
     ports:
-      - "9143:9143"
+      - "9143:11434"
     environment:
-      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_HOST=0.0.0.0:11434
+      - TZ=${TIMEZONE:-UTC}
     volumes:
       - ollama_models:/root/.ollama
     networks:
       - celv1_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
 
-  # --- OpenWebUI: Interfaz web de IA con autenticación 2FA ---
+  # --- OpenWebUI: Interfaz web de IA con autenticación 2FA (Authelia) ---
   openwebui:
-    image: openwebui/openwebui:latest
+    image: ghcr.io/open-webui/open-webui:main
     container_name: openwebui
     restart: unless-stopped
     depends_on:
-      - ollama
+      ollama:
+        condition: service_healthy
     ports:
-      - "9300:8080"
+      # Solo accesible en localhost; el acceso normal es vía Nginx/Authelia (9443)
+      - "127.0.0.1:9300:8080"
     environment:
-      - DEFAULT_MODE=o1_mini
-      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
-      - OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
-      - DEFAULT_OPENROUTER_MODEL=anthropic/claude-3.5-sonnet
-      - AUTH_ENABLED=true
-      - LOG_LEVEL=info
+      - TZ=${TIMEZONE:-UTC}
+      # Conexión a Ollama dentro de la red de Docker
+      - OLLAMA_BASE_URL=http://ollama:11434
+      # OpenRouter como API compatible con OpenAI
+      - OPENAI_API_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - OPENAI_API_KEY=${OPENROUTER_API_KEY}
+      - DEFAULT_MODELS=${DEFAULT_OPENROUTER_MODEL:-anthropic/claude-3.5-sonnet}
+      # --- Login delegado en Authelia (trusted headers) ---
+      - WEBUI_AUTH=true
+      - ENABLE_LOGIN_FORM=false
+      - ENABLE_SIGNUP=false
+      - WEBUI_AUTH_TRUSTED_EMAIL_HEADER=Remote-Email
+      - WEBUI_AUTH_TRUSTED_NAME_HEADER=Remote-Name
+      - WEBUI_AUTH_TRUSTED_GROUPS_HEADER=Remote-Groups
+      # --- Logging ---
+      - GLOBAL_LOG_LEVEL=INFO
+      - LOG_LEVEL=INFO
     volumes:
       - openwebui_data:/data
     networks:
       - celv1_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   # --- Authelia: Capa de autenticación 2FA (TOTP) ---
   authelia:
-    image: authelia/authhelia:latest
+    image: authelia/authelia:latest
     container_name: authelia
     restart: unless-stopped
+    ports:
+      # Portal de login accesible desde localhost (usado por la redirección de Nginx)
+      - "127.0.0.1:9091:9091"
     environment:
-      - DATABASE_TYPE=sqlite
-      - DATABASE_CONNECTION_STRING=/config/authelia.db
-      - SELF_SERVICE_CREATION_ENABLED=false
-      - SESSION_COOKIE_SAME_SITE=lax
-      - LOG_LEVEL=info
+      - TZ=${TIMEZONE:-UTC}
     volumes:
-      - authelia_config:/config
-      - authelia_storage:/storage
+      - ./authelia/config:/config
     networks:
       - celv1_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
-  # --- Nginx: Proxy inverso con terminación TLS y SSL automático ---
+  # --- Nginx: Proxy inverso con terminación TLS ---
   nginx-proxy:
     image: nginx:alpine
     container_name: nginx-proxy
@@ -70,20 +101,19 @@ services:
       - "9080:80"
       - "9443:443"
     volumes:
-      - ./nginx:/etc/nginx/conf.d:ro
-      - ./caddy:/etc/caddy
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./ssl:/etc/nginx/ssl:ro
     depends_on:
       - authelia
+      - openwebui
     networks:
       - celv1_net
-
-networks:
-  celv1_net:
-    external: false
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   ollama_models:
   openwebui_data:
-  authelia_config:
-  authelia_storage:

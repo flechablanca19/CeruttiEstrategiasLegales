@@ -1,302 +1,248 @@
 #!/usr/bin/env python3
 """
-Script de ingesta multimodal: procesa archivos de biblioteca/ y expedientes/
-Genera embeddings locales con Ollama y los guarda en SQLite con sqlite-vec.
+Script de ingesta multimodal: procesa archivos de biblioteca/ y expedientes/,
+genera embeddings locales con Ollama y los guarda en SQLite.
+
+Requisitos:
+  - Python 3.9+ (solo biblioteca estándar para la base; PyMuPDF opcional para PDF)
+  - Ollama accesible en OLLAMA_BASE_URL (por defecto http://localhost:9143)
+    con el modelo LOCAL_EMBEDDING_MODEL (por defecto nomic-embed-text)
+
+Uso:
+  python3 scripts/ingestar_docs.py
 """
 
-import os
-import sys
-import json
+import base64
 import hashlib
+import json
+import os
+import sqlite3
+import sys
+import urllib.error
+import urllib.request
+from array import array
 from pathlib import Path
-from datetime import datetime
 
 # Directories
-PROJECT_ROOT = Path(__file__).parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BIBLIOTECA_DIR = PROJECT_ROOT / "biblioteca"
 EXPEDIENTES_DIR = PROJECT_ROOT / "expedientes"
 BASE_DATOS_DIR = PROJECT_ROOT / "basededatos"
 DB_PATH = BASE_DATOS_DIR / "documentos.db"
 
-# Ensure directories exist
-BIBLIOTECA_DIR.mkdir(parents=True, exist_ok=True)
-EXPEDIENTES_DIR.mkdir(parents=True, exist_ok=True)
-BASE_DATOS_DIR.mkdir(parents=True, exist_ok=True)
+TEXT_EXTENSIONS = {".txt", ".md", ".csv", ".pdf"}
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 
-def instalar_sqlite_vec():
-    """Intentar importar sqlite-vec o crear alternativa estructurada."""
-    try:
-        import sqlite_vec
-        return sqlite_vec
-    except ImportError:
-        pass
-    
-    try:
-        # Fallback: usar extensión cargada si está disponible
-        import sqlite3
-        conn = sqlite3.connect(str(DB_PATH))
-        conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS documentos USING vec0(embedding FLOAT[768])")
-        conn.close()
-        return None
-    except ImportError:
-        pass
-    
-    # Fallback puro: tabla estructurada sin índice vectorial nativo
-    return "structured"
 
-def obtener_modelo_embedding():
-    """Obtener el modelo de embedding de Ollama (nomic-embed-text)."""
-    try:
-        import ollama
-        return ollama
-    except ImportError:
-        print("⚠️  Ollama Python client no instalado. Instalando...")
-        import subprocess
-        subprocess.run([sys.executable, "-m", "pip", "install", "ollama"], check=True)
-        import ollama
-        return ollama
+def cargar_env():
+    """Carga variables simples del archivo .env del proyecto si existe."""
+    env_path = PROJECT_ROOT / ".env"
+    if not env_path.is_file():
+        return
+    for line in env_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip())
 
-def extraer_texto_archivo(ruta_archivo):
-    """Extraer texto de varios formatos: PDF, TXT, DOCX, MD, CSV."""
-    texto = ""
+
+def ollama_base_url():
+    return os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+
+
+def modelo_embedding():
+    return os.environ.get("LOCAL_EMBEDDING_MODEL", "nomic-embed-text")
+
+
+def modelo_vision():
+    return os.environ.get("LOCAL_VISION_MODEL", "llava")
+
+
+def _post_json(url, payload, timeout=120):
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def extraer_texto_archivo(ruta_archivo: Path) -> str:
+    """Extraer texto de PDF, TXT, DOCX, MD, CSV o describir imágenes con llava."""
     extension = ruta_archivo.suffix.lower()
-    
     try:
-        if extension == ".txt":
-            with open(ruta_archivo, "r", encoding="utf-8", errors="replace") as f:
-                texto = f.read()
-                
-        elif extension == ".md":
-            with open(ruta_archivo, "r", encoding="utf-8", errors="replace") as f:
-                texto = f.read()
-                
-        elif extension == ".csv":
-            with open(ruta_archivo, "r", encoding="utf-8", errors="replace") as f:
-                lineas = f.readlines()
-                for linea in lineas:
-                    texto += linea.strip() + " "
-                    
-        elif extension == ".pdf":
-            # Usar PyMuPDF si está disponible
-            try:
-                import fitz
-                doc = fitz.open(str(ruta_archivo))
-                for pagina in doc:
-                    texto += pagina.get_text()
-                doc.close()
-            except ImportError:
-                print(f"⚠️  PyMuPDF no disponible para {ruta_archivo.name}")
-                
-        elif extension in [".png", ".jpg", ".jpeg"]:
-            # Imágenes: usar modelo multimodal Ollama para descripción
-            try:
-                import ollama
-                with open(ruta_archivo, "rb") as f:
-                    response = ollama.generate(
-                        model="llava",
-                        prompt="Describe este objeto, escena o texto importante en esta imagen en detalle para fines de búsqueda semántica:",
-                        images=[f.read()]
-                    )
-                texto = response.get("response", "") or f"[Imagen: {ruta_archivo.name}]"
-            except ImportError:
-                print(f"⚠️  No se puede procesar imagen {ruta_archivo.name} sin Ollama")
-                texto = f"[Imagen: {ruta_archivo.name}]"
-            except Exception as e:
-                print(f"⚠️  Error procesando imagen: {e}")
-                texto = f"[Imagen: {ruta_archivo.name}]"
-                
-        else:
-            print(f"⚠️  Formato no soportado: {extension}")
-            texto = f"[Archivo: {ruta_archivo.name}]"
-            
-    except Exception as e:
-        print(f"❌ Error leyendo {ruta_archivo.name}: {e}")
-        texto = f"[Error: {ruta_archivo.name}]"
-    
-    return texto
+        if extension in {".txt", ".md"}:
+            return ruta_archivo.read_text(encoding="utf-8", errors="replace")
 
-def generar_embedding(ollama_client, texto):
-    """Generar embedding usando el modelo nomic-embed-text de Ollama."""
+        if extension == ".csv":
+            return " ".join(
+                linea.strip()
+                for linea in ruta_archivo.read_text(encoding="utf-8", errors="replace").splitlines()
+            )
+
+        if extension == ".pdf":
+            try:
+                import fitz  # PyMuPDF
+            except ImportError:
+                print(f"⚠️  PyMuPDF no disponible para {ruta_archivo.name} (pip install pymupdf)")
+                return ""
+            with fitz.open(str(ruta_archivo)) as doc:
+                return "".join(pagina.get_text() for pagina in doc)
+
+        if extension in IMAGE_EXTENSIONS:
+            try:
+                b64 = base64.b64encode(ruta_archivo.read_bytes()).decode("ascii")
+                response = _post_json(
+                    f"{ollama_base_url()}/api/generate",
+                    {
+                        "model": modelo_vision(),
+                        "prompt": "Describe esta imagen en detalle para búsqueda semántica.",
+                        "images": [b64],
+                        "stream": False,
+                    },
+                )
+                return response.get("response", "") or f"[Imagen: {ruta_archivo.name}]"
+            except Exception as exc:  # noqa: BLE001
+                print(f"⚠️  No se pudo describir la imagen {ruta_archivo.name}: {exc}")
+                return ""
+
+        print(f"⚠️  Formato no soportado: {extension} ({ruta_archivo.name})")
+        return ""
+    except Exception as exc:  # noqa: BLE001
+        print(f"❌ Error leyendo {ruta_archivo.name}: {exc}")
+        return ""
+
+
+def generar_embedding(texto: str):
+    """Generar embedding usando el modelo configurado de Ollama vía HTTP."""
+    url = f"{ollama_base_url()}/api/embed"
     try:
-        response = ollama_client.embed(
-            model="nomic-embed-text",
-            input=texto
+        response = _post_json(url, {"model": modelo_embedding(), "input": texto})
+        embeddings = response.get("embeddings")
+        if embeddings:
+            return embeddings[0]
+    except Exception:
+        pass  # Intentar endpoint legacy
+
+    try:
+        response = _post_json(
+            f"{ollama_base_url()}/api/embeddings",
+            {"model": modelo_embedding(), "prompt": texto},
         )
-        return response.get("embedding", [])
-    except Exception as e:
-        print(f"❌ Error generando embedding: {e}")
+        return response.get("embedding") or None
+    except Exception as exc:  # noqa: BLE001
+        print(f"❌ Error generando embedding (¿Ollama activo en {ollama_base_url()}?): {exc}")
         return None
 
-def inicializar_base_datos(sqlite_vec):
-    """Inicializar la base de datos SQLite con tabla de documentos."""
+
+def inicializar_base_datos():
+    """Inicializar SQLite y la tabla documentos (idempotente)."""
+    BASE_DATOS_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(DB_PATH))
-    
-    if sqlite_vec:
-        # Usar sqlite-vec para índice vectorial
-        try:
-            conn.load_extension(sqlite_vec.__file__)
-        except Exception as e:
-            print(f"⚠️  No se pudo cargar sqlite-vec: {e}")
-            sqlite_vec = None
-    
-    if sqlite_vec:
-        conn.execute("""
-            CREATE VIRTUAL TABLE IF NOT EXISTS documentos_idx 
-            USING vec0(embedding FLOAT[768])
-        """)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS documentos_meta (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                filename TEXT NOT NULL,
-                file_hash TEXT NOT NULL,
-                filetype TEXT,
-                uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                chunk_size INTEGER
-            )
-        """)
-    else:
-        # Tabla estructurada como fallback
-        conn.execute("""
+    try:
+        conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS documentos (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 filename TEXT NOT NULL,
+                relative_path TEXT NOT NULL,
                 file_hash TEXT NOT NULL,
                 content TEXT,
                 embedding_blob BLOB,
+                embedding_dim INTEGER,
                 filetype TEXT,
-                uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE (relative_path, file_hash)
             )
-        """)
-    
-    conn.commit()
-    conn.close()
+            """
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
-def procesar_archivos():
+
+def iterar_archivos(base: Path):
+    """Itera recursivamente archivos soportados, ignorando ocultos."""
+    if not base.exists():
+        return
+    for ruta in sorted(base.rglob("*")):
+        if not ruta.is_file():
+            continue
+        if any(part.startswith(".") for part in ruta.relative_to(base).parts):
+            continue
+        if ruta.suffix.lower() in TEXT_EXTENSIONS | IMAGE_EXTENSIONS:
+            yield ruta
+
+
+def proceso_archivos():
     """Procesar todos los archivos de biblioteca/ y expedientes/."""
     print("🔍 Iniciando proceso de ingesta de documentos...")
-    
-    # Instalar sqlite-vec si está disponible
-    sqlite_vec = instalar_sqlite_vec()
-    
-    # Inicializar base de datos
-    inicializar_base_datos(sqlite_vec)
-    
-    # Obtener modelo embedding
-    ollama = obtener_modelo_embedding()
-    
-    # Colectar todos los archivos
-    archivos_procesados = []
-    
-    # Procesar biblioteca/
-    if BIBLIOTECA_DIR.exists():
-        for ruta in sorted(BIBLIOTECA_DIR.iterdir()):
-            if ruta.is_file():
-                hash_file = hashlib.sha256(ruta.read_bytes()).hexdigest()[:16]
-                texto = extraer_texto_archivo(ruta)
-                
-                if texto and not texto.startswith("[") and len(texto.strip()) > 10:
-                    embedding = generar_embedding(ollama, texto)
-                    
-                    if embedding:
-                        conn = sqlite3.connect(str(DB_PATH))
-                        filetype = ruta.suffix.lstrip('.')
-                        
-                        if sqlite_vec:
-                            try:
-                                conn.execute(
-                                    "INSERT INTO documentos_idx (embedding, filename, file_hash, filetype, chunk_size) VALUES (?, ?, ?, ?, ?)",
-                                    [embedding, ruta.name, hash_file, filetype, len(texto)]
-                                )
-                                conn.execute(
-                                    "INSERT INTO documentos_meta (filename, file_hash, filetype, chunk_size) VALUES (?, ?, ?, ?)",
-                                    [ruta.name, hash_file, filetype, len(texto)]
-                                )
-                            except Exception as e:
-                                print(f"⚠️  Error insertando con vec: {e}")
-                                # Fallback a tabla estructurada
-                                embedding_blob = bytes(array('f', embedding))
-                                conn.execute(
-                                    "INSERT INTO documentos (filename, file_hash, content, embedding_blob, filetype) VALUES (?, ?, ?, ?, ?)",
-                                    [ruta.name, hash_file, texto, embedding_blob, filetype]
-                                )
-                        else:
-                            embedding_blob = bytes(array('f', embedding))
-                            conn.execute(
-                                "INSERT INTO documentos (filename, file_hash, content, embedding_blob, filetype) VALUES (?, ?, ?, ?, ?)",
-                                [ruta.name, hash_file, texto, embedding_blob, filetype]
-                            )
-                        
-                        conn.commit()
-                        conn.close()
-                        
-                        archivos_procesados.append({
-                            "nombre": ruta.name,
-                            "tipo": filetype,
-                            "texto_len": len(texto),
-                            "embedding_dim": len(embedding) if embedding else 0
-                        })
-                        print(f"✅ Procesado: {ruta.name}")
-                    else:
-                        print(f"⚠️  No se pudo generar embedding para: {ruta.name}")
-    
-    # Procesar expedientes/
-    if EXPEDIENTES_DIR.exists():
-        for ruta in sorted(EXPEDIENTES_DIR.iterdir()):
-            if ruta.is_file():
-                hash_file = hashlib.sha256(ruta.read_bytes()).hexdigest()[:16]
-                texto = extraer_texto_archivo(ruta)
-                
-                if texto and not texto.startswith("[") and len(texto.strip()) > 10:
-                    embedding = generar_embedding(ollama, texto)
-                    
-                    if embedding:
-                        conn = sqlite3.connect(str(DB_PATH))
-                        filetype = ruta.suffix.lstrip('.')
-                        
-                        if sqlite_vec:
-                            try:
-                                conn.execute(
-                                    "INSERT INTO documentos_idx (embedding, filename, file_hash, filetype, chunk_size) VALUES (?, ?, ?, ?, ?)",
-                                    [embedding, ruta.name, hash_file, filetype, len(texto)]
-                                )
-                                conn.execute(
-                                    "INSERT INTO documentos_meta (filename, file_hash, filetype, chunk_size) VALUES (?, ?, ?, ?)",
-                                    [ruta.name, hash_file, filetype, len(texto)]
-                                )
-                            except Exception as e:
-                                print(f"⚠️  Error insertando con vec: {e}")
-                                embedding_blob = bytes(array('f', embedding))
-                                conn.execute(
-                                    "INSERT INTO documentos (filename, file_hash, content, embedding_blob, filetype) VALUES (?, ?, ?, ?, ?)",
-                                    [ruta.name, hash_file, texto, embedding_blob, filetype]
-                                )
-                        else:
-                            embedding_blob = bytes(array('f', embedding))
-                            conn.execute(
-                                "INSERT INTO documentos (filename, file_hash, content, embedding_blob, filetype) VALUES (?, ?, ?, ?, ?)",
-                                [ruta.name, hash_file, texto, embedding_blob, filetype]
-                            )
-                        
-                        conn.commit()
-                        conn.close()
-                        
-                        archivos_procesados.append({
-                            "nombre": ruta.name,
-                            "tipo": filetype,
-                            "texto_len": len(texto),
-                            "embedding_dim": len(embedding) if embedding else 0
-                        })
-                        print(f"✅ Procesado: {ruta.name}")
-                    else:
-                        print(f"⚠️  No se pudo generar embedding para: {ruta.name}")
-    
-    print(f"\n📊 Proceso completado. {len(archivos_procesados)} archivos procesados.")
+    inicializar_base_datos()
+
+    procesados = 0
+    omitidos = 0
+    errores = 0
+
+    for base in (BIBLIOTECA_DIR, EXPEDIENTES_DIR):
+        for ruta in iterar_archivos(base):
+            rel = ruta.relative_to(PROJECT_ROOT).as_posix()
+            try:
+                contenido_bytes = ruta.read_bytes()
+                file_hash = hashlib.sha256(contenido_bytes).hexdigest()
+                filetype = ruta.suffix.lstrip(".").lower()
+
+                conn = sqlite3.connect(str(DB_PATH))
+                try:
+                    existe = conn.execute(
+                        "SELECT 1 FROM documentos WHERE relative_path = ? AND file_hash = ?",
+                        (rel, file_hash),
+                    ).fetchone()
+                    if existe:
+                        omitidos += 1
+                        continue
+
+                    texto = extraer_texto_archivo(ruta)
+                    if not texto or len(texto.strip()) <= 10:
+                        omitidos += 1
+                        continue
+
+                    embedding = generar_embedding(texto)
+                    if not embedding:
+                        errores += 1
+                        print(f"⚠️  Sin embedding para: {rel}")
+                        continue
+
+                    blob = array("f", embedding).tobytes()
+                    conn.execute(
+                        """
+                        INSERT OR REPLACE INTO documentos
+                            (filename, relative_path, file_hash, content,
+                             embedding_blob, embedding_dim, filetype)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (ruta.name, rel, file_hash, texto, blob, len(embedding), filetype),
+                    )
+                    conn.commit()
+                    procesados += 1
+                    print(f"✅ Procesado: {rel} (dim={len(embedding)})")
+                finally:
+                    conn.close()
+            except Exception as exc:  # noqa: BLE001
+                errores += 1
+                print(f"❌ Error procesando {rel}: {exc}")
+
+    print(
+        f"\n📊 Proceso completado: {procesados} procesados, "
+        f"{omitidos} omitidos, {errores} errores."
+    )
     print(f"📁 Base de datos ubicada en: {DB_PATH}")
-    
     return 0
 
+
 if __name__ == "__main__":
-    import sqlite3
-    from array import array
-    
-    sys.exit(procesar_archivos())
+    cargar_env()
+    sys.exit(proceso_archivos())

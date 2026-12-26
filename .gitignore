@@ -1,13 +1,23 @@
 # Environment files
 .env
+.env.local
+.env.*.local
 
 # Cryptographic keys and certificates
 *.key
 *.pem
+*.crt
+*.p12
+ssl/*
+!ssl/.gitkeep
 
 # Database files
 basededatos/*.db
 basededatos/*.sqlite
+basededatos/*.db-journal
+basededatos/*.db-wal
+basededatos/*.db-shm
+basededatos/*.sql
 
 # Backups
 backups/
@@ -29,18 +39,23 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.pytest_cache/
+.venv/
 .env.local
 
 # Node
 node_modules/
 /package-lock.json
+dist/
 
 # IDE
 .vscode/
 .idea/
 
+# Authelia runtime data
+authelia/config/db.sqlite3
+authelia/config/notification.txt
+
 # Logs
 *.log
-
-# Backup logs specific
 scripts/backup.log

@@ -1,40 +1,76 @@
-# Authelia Configuration - CEL V1 IA
-# Configuración con usuario soporte y 2FA TOTP
+# Authelia Configuration - CEL V1 IA (entorno de desarrollo)
+# ADVERTENCIA: reemplazar los secretos indicados antes de exponer el servicio.
+# Configuración basada en Authelia v4.38+ (archivo + TOTP).
 
-file:
-  storage_path: /config
+theme: auto
 
-authenticator:
-  # TOTP configuration for 2FA
-  ota:
-    - name: totp
-      label: "CEL V1 AI Env"
-      domain: "localhost"
-      code_length: 6
-      period: 30
-      algorithm: sha1
+server:
+  address: 'tcp://:9091'
+  endpoints:
+    authz:
+      forward-auth:
+        implementation: 'ForwardAuth'
 
-  # Usuario configurado: soporte / soporte
-  local:
-    - username: soporte
-      password: "$apr1$rounds=656000$uJ4MyK$cCWscq3r8dz8YOdCW5Roc0"  # hash de 'soporte' con apr1
-      scopes:
-        - openid
-        - profile
-        - email
-        - groups
+log:
+  level: info
 
-session:
-  # Session duration (2 hours)
-  idle: 120
-  remember_me: 60
+totp:
+  issuer: 'CEL V1 AI Env'
+  period: 30
+  digits: 6
+  algorithm: sha1
+  skew: 1
+
+identity_validation:
+  reset_password:
+    # CAMBIAR en producción (openssl rand -hex 32)
+    jwt_secret: 'bb5c6750c1157a7f03cef360ad997e946c051d0f5dbea12ae1b4af4e591368ac'
+
+authentication_backend:
+  password_reset:
+    disable: true
+  file:
+    path: /config/users.yml
+    password:
+      algorithm: sha2crypt
+
+regulation:
+  max_retries: 5
+  find_time: 2m
+  ban_time: 5m
 
 access_control:
-  # Allow local addresses without auth
   default_policy: deny
   rules:
-    - domain: "localhost"
-      policy: allow
+    - domain: '127.0.0.1'
+      policy: two_factor
+      subject:
+        - 'group:admins'
 
-policy:
-  default_policy: deny
+session:
+  # CAMBIAR en producción (openssl rand -hex 32)
+  secret: '7304257f5ed9422bbc8cd836e807ad625a69849d28ee338e9e58a1abf66b2777'
+  expiration: 2h
+  inactivity: 10m
+  remember_me: 1M
+  cookies:
+    - domain: '127.0.0.1'
+      authelia_url: 'https://127.0.0.1:9443'
+      name: 'authelia_session'
+      same_site: 'lax'
+      inactivity: '10m'
+      expiration: '2h'
+      remember_me: '1M'
+
+storage:
+  # CAMBIAR en producción (openssl rand -hex 32)
+  encryption_key: '483b57bfd18c10244791252b68ed897e5460765f1e001900fa4b0874def3d548'
+  local:
+    path: /config/db.sqlite3
+
+notifier:
+  filesystem:
+    filename: /config/notification.txt
+
+webauthn:
+  disable: true

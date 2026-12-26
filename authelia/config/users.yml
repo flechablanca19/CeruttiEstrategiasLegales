@@ -1,0 +1,10 @@
+# Usuarios de Authelia (entorno de desarrollo)
+# Usuario inicial: soporte / soporte  -> CAMBIAR la contraseña en producción.
+# Generar hash nuevo: openssl passwd -6 <nueva_password>
+users:
+  soporte:
+    displayname: 'Soporte'
+    email: 'soporte@localhost.local'
+    password: '$6$celv1dev$2kko.gLPjrKPq/ceXahs033BGWjavarSFs4NnURobzrRrTRxW/TYxvfnENa5TeJgBXQ6m2EA5xs8RGATzyY8U1'
+    groups:
+      - admins
