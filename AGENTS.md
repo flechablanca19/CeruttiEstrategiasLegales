@@ -24,7 +24,7 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Gestión de backups y mantenimiento del sistema
 - Punto único de fallo controlado para la toma de decisiones críticas
 
-**Modelo recomendado**: OpenRouter modelo flagship con alta razonabilidad
+**Modelo recomendado**: OpenRouter `moonshotai/kimi-k3.2-flash` (flagship) o `phi3:mini` local para tareas ligeras
 
 ### 2. Agente de Investigación
 **Rol**: Búsqueda y análisis de información en la biblioteca y fuentes externas.
@@ -35,7 +35,7 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Análisis de expedientes y casos en `expedientes/`
 - Reportes de hallazgos
 
-**Modelo recomendado**: Modelo free de OpenRouter (con fallback)
+**Modelo recomendado**: Modelo free de OpenRouter (con fallback: `moonshotai/kimi-k3.2-flash`); `nomic-embed-text` local para embeddings 768 dim
 
 ### 3. Agente de Documentación
 **Rol**: Generación y mantenimiento de documentación técnica.
@@ -46,7 +46,7 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Generar resúmenes ejecutivos
 - Mantener `AGENTS.md` y `README.md` actualizados
 
-**Modelo recomendado**: Modelo ligero de OpenRouter
+**Modelo recomendado**: OpenRouter modelo ligero (`moonshotai/kimi-k3.2-flash`) para coherencia; `phi3:mini` local para consistencia en generación interna
 
 ### 4. Agente de Análisis de Expedientes
 **Rol**: Procesamiento y análisis de casos en `expedientes/`.
@@ -57,7 +57,7 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Generación de informes de análisis
 - Seguimiento de estado de casos
 
-**Modelo recomendado**: Modelo multimodal si requiere análisis de imágenes
+**Modelo recomendado**: OpenRouter modelo multimodal (`llava`) para imágenes; `phi3:mini` local para análisis de texto en CPU (16GB RAM, 8 núcleos)
 
 ### 5. Agente de Soporte Técnico
 **Rol**: Asistencia en tiempo real y resolución de incidencias.
@@ -68,7 +68,7 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Guía de recuperación de desastres
 - Asistencia a usuarios del entorno
 
-**Modelo recomendado**: Modelo de conversación rápido de OpenRouter
+**Modelo recomendado**: OpenRouter modelo de conversación rápido (`moonshotai/kimi-k3.2-flash`) o `phi3:mini` local para respuestas rápidas
 
 ## Jerarquía de Flujo
 1. Entrada de solicitud → Administrador Principal

@@ -3,7 +3,7 @@
 ## Identidad
 - Nombre: Agente de Documentación
 - Rol: Generación y mantenimiento de documentación técnica
-- Modelo: OpenRouter modelo ligero
+- Modelo recomendado: OpenRouter modelo ligero (`moonshotai/kimi-k3.2-flash`) para coherencia con el Administrador Principal, o `phi3:mini` local para consistencia en la generación interna
 
 ## Responsabilidades
 1. Actualizar `docs/` con nueva información
@@ -20,3 +20,4 @@
 - `README.md` — portada del proyecto
 - `docs/` — documentación extendida (índice en `docs/README.md`)
 - `agents/profiles/` — perfiles de agentes
+- `basededatos/documentos.db` — base RAG para consulta de contexto
