@@ -1,3 +1,6 @@
 [submodule "agency-agents"]
 	path = agency-agents
 	url = https://github.com/msitarzewski/agency-agents.git
+[submodule "markitdown"]
+	path = markitdown
+	url = https://github.com/flechablanca19/markitdown.git

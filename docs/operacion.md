@@ -1,8 +1,42 @@
 # Operación y mantenimiento
 
+## Conversión PDF → Markdown
+
+Las carpetas de trabajo son:
+
+- `pdf/` — dejar aquí los PDFs de entrada (ignorada por Git, admite subcarpetas).
+- `markdown/` — salida `.md` generada (ignorada por Git, replica las subcarpetas).
+
+El conversor usa el submódulo [`markitdown/`](../markitdown) (fork
+`flechablanca19/markitdown`). El wrapper instala las dependencias de forma
+local en `.markitdown-deps/` (ignorada por Git) la primera vez que se ejecuta.
+
+**Modo manual** (convierte lo pendiente y termina):
+
+```bash
+./scripts/convertir_pdf_a_md.sh
+# o forzar reconversión de todo:
+./scripts/convertir_pdf_a_md.sh --force
+```
+
+**Modo automático** (vigila `pdf/` cada 5 segundos hasta `Ctrl+C`):
+
+```bash
+./scripts/convertir_pdf_a_md.sh --watch
+# intervalo personalizado:
+./scripts/convertir_pdf_a_md.sh --watch --interval 10
+```
+
+- Solo convierte PDFs nuevos o modificados respecto a su `.md`.
+- Se puede lanzar desde el agente o dejarlo en segundo plano:
+  `nohup ./scripts/convertir_pdf_a_md.sh --watch >/dev/null 2>&1 &`.
+- Los `.md` generados en `markdown/` se incorporan a la base RAG cuando se ejecuta
+  `scripts/ingestar_docs.py` (ver siguiente sección).
+
 ## Ingesta de documentos (RAG)
 
-1. Copiar archivos a `biblioteca/` (corpus general) o `expedientes/` (casos).
+1. Copiar archivos a `biblioteca/` (corpus general), `markdown/` (PDFs convertidos)
+   o `expedientes/` (casos).
    Formatos soportados: `.txt`, `.md`, `.csv`, `.pdf` (requiere `pymupdf`),
    `.png`, `.jpg`, `.jpeg`, `.webp` (descripción vía `llava`).
 2. Asegurarse de que Ollama esté activo y con el modelo de embeddings descargado.
@@ -43,28 +77,33 @@ tar -xzf backups/backup_db_YYYYMMDD_HHMMSS.tar.gz -C /tmp/restore
 cp /tmp/restore/documentos.db basededatos/documentos.db
 ```
 
-## Certificados SSL
+## Modo HTTP local y TLS opcional
 
-```bash
-./scripts/generate_ssl.sh
-```
-
-- Genera `ssl/fullchain.pem` y `ssl/privkey.pem` autofirmados para `localhost`.
-- Reejecutar `docker compose restart nginx-proxy` tras cambiarlos.
-- En producción, reemplazar por certificados de una CA confiable.
+- El entorno local funciona **sin HTTPS** en `http://127.0.0.1:9080` (OpenWebUI) y
+  `http://127.0.0.1:9091` (portal Authelia).
+- Authelia v4.39 exige URLs `https` en su configuración; `nginx/default.conf` lo
+  adapta internamente (cabeceras `X-Forwarded-Proto https`, reescritura de la URL
+  de redirección a `http` y `proxy_cookie_flags ~ nosecure`).
+- `./scripts/generate_ssl.sh` sigue disponible para generar certificados
+  autofirmados (`ssl/fullchain.pem`, `ssl/privkey.pem`) si se desea activar TLS en
+  producción. En ese caso, reemplazar por certificados de una CA confiable.
 
 ## Login y sesiones (Authelia + OpenWebUI)
 
-- Acceso normal: **https://127.0.0.1:9443**.
-- Portal de Authelia: **http://127.0.0.1:9091**.
+- Acceso normal: **http://127.0.0.1:9080**.
+- Portal de Authelia: **http://127.0.0.1:9091** (HTTP vía Nginx; Authelia escucha interno en `9091`).
+- Usar `127.0.0.1` (no `localhost`) para que coincida la cookie y la política de Authelia.
+- Primer login de desarrollo: usuario `soporte` / contraseña `soporte` + TOTP.
+  Escanear el QR local `authelia/config/totp-soporte.png` (o usar el URI de
+  `authelia/config/totp-soporte.txt`). Ambos están ignorados por Git.
 - El login es único: Authelia valida usuario + TOTP y Nginx pasa los headers
   `Remote-User`, `Remote-Email`, `Remote-Name`, `Remote-Groups` a OpenWebUI.
 - OpenWebUI tiene `ENABLE_LOGIN_FORM=false`; el puerto directo `127.0.0.1:9300`
   queda solo para depuración local.
 - Si se cambia el dominio o se accede desde otra máquina, actualizar:
   `authelia/config/configuration.yml` (`cookies`, `authelia_url`, `rules`),
-  `nginx/default.conf` (`server_name`, redirección a `127.0.0.1:9091`) y
-  los certificados.
+  `nginx/default.conf` (`server_name`, `location @error401`, `sub_filter` y
+  puertos `9080`/`9091`).
 
 ## Logs y diagnóstico
 
@@ -85,20 +124,19 @@ tail -f scripts/backup.log
 
 Puntos de control:
 
-- `curl -k https://127.0.0.1:9443/health`
-- `curl http://localhost:9080/health`
-- `curl http://127.0.0.1:9091/api/health` (si está habilitado)
+- `curl http://127.0.0.1:9080/health`
+- `curl http://127.0.0.1:9091/api/health`
 - `curl http://localhost:9143/api/tags`
 
 ## Solución de problemas de login
 
 | Síntoma | Causa probable | Acción |
 |---|---|---|
-| Bucle de redirección a 9091 | Cookie/dominio de Authelia no coincide | Verificar `session.cookies` y `authelia_url` en `configuration.yml` |
+| Bucle de redirección a 9091 o error 500 en `/auth` | Cookie/dominio o `authelia_url` no coincide, o endpoint equivocado | Verificar `session.cookies`, `authelia_url=https://127.0.0.1:9091`, `sub_filter`/`proxy_cookie_flags` en Nginx y `/api/authz/auth-request` |
 | OpenWebUI pide login o muestra error | Header `Remote-Email` no llega | Revisar `docker compose logs nginx-proxy` y bloque `location /auth` |
 | 401 tras login | Usuario sin grupo `admins` o política incorrecta | Revisar `users.yml` y `access_control` |
 | TOTP rechazado | Reloj desincronizado | Verificar hora del host/contenedor (`TZ`) y código de 6 dígitos |
-| Certificado inválido | Cert autofirmado no confiado | Aceptar excepción en dev o instalar CA/renovar `ssl/` |
+| Redirección final a `https://127.0.0.1:9080` | `sub_filter` de Nginx no reescribió el JSON de Authelia | Revisar `proxy_set_header Accept-Encoding ""` y `sub_filter` en el portal `8080` |
 
 ## Mantenimiento habitual
 
@@ -108,5 +146,5 @@ Puntos de control:
 | Ingesta de nuevos documentos | Según necesidad | `python3 scripts/ingestar_docs.py` |
 | Revisar logs | Semanal | `docker compose logs --tail=200` |
 | Actualizar submódulo | Mensual/revisado | `git submodule update --remote` |
-| Renovar certificado dev | Anual | `rm ssl/*.pem && ./scripts/generate_ssl.sh` |
+| Renovar certificado (solo si se activa TLS) | Anual | `rm ssl/*.pem && ./scripts/generate_ssl.sh` |
 | Probar restore | Trimestral | Ver sección Restaurar un backup |

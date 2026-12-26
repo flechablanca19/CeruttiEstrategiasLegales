@@ -16,6 +16,10 @@
 - Usuarios en `authelia/config/users.yml`.
 - Credencial de desarrollo inicial: usuario `soporte` / contraseña `soporte`.
   **Debe cambiarse antes de cualquier exposición fuera de localhost.**
+- TOTP de desarrollo pre-registrado para `soporte` en `authelia/config/db.sqlite3`;
+  el QR local está en `authelia/config/totp-soporte.png` y el URI en
+  `authelia/config/totp-soporte.txt` (ambos ignorados por Git). No commitearlos y
+  regenerarlos/eliminarlos antes de producción.
 
 Generar un hash nuevo de contraseña y actualizarlo en `users.yml`:
 
@@ -31,19 +35,27 @@ openssl rand -hex 32   # session.secret
 openssl rand -hex 32   # storage.encryption_key
 ```
 
-## TLS / Nginx
+## Modo HTTP local y TLS
 
-- `scripts/generate_ssl.sh` crea un certificado autofirmado solo para desarrollo local.
-- Los certificados (`ssl/*.pem`, `ssl/*.key`) están ignorados por Git.
-- En producción, usar certificados de una CA real y mantener `ssl/` con permisos
-  restrictivos (`600` para la clave privada).
-- Nginx aplica HSTS y cabeceras de no-caché sobre el proxy a OpenWebUI.
+- En desarrollo local el acceso es **solo HTTP en `127.0.0.1`**:
+  `http://127.0.0.1:9080` (OpenWebUI) y `http://127.0.0.1:9091` (Authelia).
+- Authelia exige URLs `https` en su configuración; Nginx adapta el flujo a HTTP
+  local (reenvía `X-Forwarded-Proto: https`, reescribe la redirección por defecto
+  a `http` y elimina el flag `Secure` de las cookies).
+- **No exponer este modo fuera de localhost**: sin TLS las credenciales y sesiones
+  viajan en claro. Para producción o red compartida, activar TLS real (por ejemplo
+  con `scripts/generate_ssl.sh` como base o certificados de una CA confiable) y
+  escuchar solo en la interfaz prevista.
+- `scripts/generate_ssl.sh` y `ssl/` quedan como base opcional para TLS; los
+  certificados (`ssl/*.pem`, `ssl/*.key`) están ignorados por Git.
 
 ## 2FA y flujo de autenticación
 
 - Nginx valida cada request con `auth_request` contra Authelia
-  (`/api/authz/forward-auth`) antes de proxyar a OpenWebUI.
-- La política de acceso para `localhost` exige `two_factor` para el grupo `admins`.
+  (`/api/authz/auth-request`, implementación `AuthRequest`) antes de proxyar a OpenWebUI.
+- El portal de login de Authelia se sirve por HTTP en `http://127.0.0.1:9091`
+  (Nginx); el puerto interno `9091` de Authelia no está publicado en el host.
+- La política de acceso para `127.0.0.1` exige `two_factor` para el grupo `admins`.
 - Authelia aplica `regulation` contra fuerza bruta (5 intentos / 2 min, ban 5 min).
 - OpenWebUI delega el login en Authelia: `ENABLE_LOGIN_FORM=false`,
   `ENABLE_SIGNUP=false`, y confía en los headers `Remote-Email`, `Remote-Name` y
@@ -62,10 +74,14 @@ openssl rand -hex 32   # storage.encryption_key
 
 - [ ] Rotar `OPENROUTER_API_KEY` si estuvo expuesta.
 - [ ] Cambiar contraseña de `soporte` en `authelia/config/users.yml`.
+- [ ] Eliminar/regenerar `authelia/config/totp-soporte.*` y el TOTP de desarrollo
+      en `authelia/config/db.sqlite3`.
 - [ ] Reemplazar los tres secretos de `authelia/config/configuration.yml`.
-- [ ] Reemplazar certificados autofirmados por certificados de CA confiable.
+- [ ] Activar TLS real si el servicio se expone fuera de localhost y reemplazar
+      certificados autofirmados por certificados de CA confiable.
 - [ ] Restringir puertos publicados (usar `127.0.0.1:` o firewall) y confirmar que
-      OpenWebUI/Authelia directos solo escuchan en localhost.
+      OpenWebUI (`9080`), portal Authelia (`9091`) y Ollama (`127.0.0.1:9143`)
+      solo escuchan en localhost.
 - [ ] Verificar que el login único funcione (Authelia → headers → OpenWebUI) y que
       `ENABLE_LOGIN_FORM=false` impida saltarse la 2FA.
 - [ ] Revisar `docker compose config` y logs de arranque.

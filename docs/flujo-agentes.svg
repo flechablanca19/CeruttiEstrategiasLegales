@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <style>
+    .node { fill: #ffffff; stroke: #333333; stroke-width: 2; }
+    .node text { font-family: Arial, sans-serif; font-size: 14px; fill: #333333; }
+    .edge { fill: none; stroke: #666666; stroke-width: 2; }
+    .label { font-family: Arial, sans-serif; font-size: 12px; fill: #555555; }
+    .title { font-family: Arial, sans-serif; font-size: 20px; font-weight: bold; fill: #2c3e50; }
+  </style>
+  <title>CEL V1 - Flujo de Agentes</title>
+  <rect width="800" height="600" fill="#fafafa"/>
+  
+  <!-- Título -->
+  <text x="400" y="40" class="title">CEL V1 - Arquitectura de Agentes</text>
+  
+  <!-- Administrador Principal -->
+  <g class="node" transform="translate(50, 80)">
+    <circle cx="150" cy="80" r="60"/>
+    <text text-anchor="middle" x="150" y="95">Administrador<br/>Principal</text>
+  </g>
+  
+  <!-- Flecha hacia Investigación -->
+  <path class="edge" d="M210 100 C300 100 M320 100"/>
+  <text class="label" x="310" y="105">Delegación</text>
+  
+  <!-- Agente Investigación -->
+  <g class="node" transform="translate(330, 80)">
+    <circle cx="150" cy="80" r="60"/>
+    <text text-anchor="middle" x="150" y="95">Investigación</text>
+  </g>
+  
+  <!-- Flecha hacia Documentación -->
+  <path class="edge" d="M410 100 C500 100 M520 100"/>
+  <text class="label" x="510" y="105">Informes</text>
+  
+  <!-- Agente Documentación -->
+  <g class="node" transform="translate(530, 80)">
+    <circle cx="150" cy="80" r="60"/>
+    <text text-anchor="middle" x="150" y="95">Documentación</text>
+  </g>
+  
+  <!-- Flecha hacia Análisis de Expedientes -->
+  <path class="edge" d="M610 100 C700 100 M720 100"/>
+  <text class="label" x="710" y="105">Casos</text>
+  
+  <!-- Agente Análisis de Expedientes -->
+  <g class="node" transform="translate(730, 80)">
+    <circle cx="150" cy="80" r="60"/>
+    <text text-anchor="middle" x="150" y="95">Expedientes</text>
+  </g>
+  
+  <!-- Flecha hacia Soporte Técnico -->
+  <path class="edge" d="M810 100 C880 100 M900 100"/>
+  <text class="label" x="880" y="105">Servicios</text>
+  
+  <!-- Agente Soporte Técnico -->
+  <g class="node" transform="translate(910, 80)">
+    <circle cx="150" cy="80" r="60"/>
+    <text text-anchor="middle" x="150" y="95">Soporte<br/>Técnico</text>
+  </g>
+  
+  <!-- Flecha de regreso al Administrador -->
+  <path class="edge" d="M270 160 C350 160 M370 160"/>
+  <text class="label" x="360" y="165">Retroalimentación</text>
+  
+  <!-- Línea de conexión inferior -->
+  <line x1="50" y1="180" x2="1020" y2="180" class="edge"/>
+  <text class="label" x="540" y="195"> Flujo cíclico continuo </text>
+  
+  <!-- Componentes del sistema -->
+  <g transform="translate(20, 220)">
+    <rect x="0" y="0" width="200" height="100" fill="#e8f6ff" stroke="#3498db" stroke-width="1"/>
+    <text x="100" y="30" class="center" text-anchor="middle">Docker Compose</text>
+    <text x="100" y="50" class="center" text-anchor="middle">4 servicios</text>
+  </g>
+  
+  <g transform="translate(280, 220)">
+    <rect x="0" y="0" width="200" height="100" fill="#e8f6ff" stroke="#3498db" stroke-width="1"/>
+    <text x="100" y="30" class="center" text-anchor="middle">Base de Datos</text>
+    <text x="100" y="50" class="center" text-anchor="middle">SQLite + embeddings</text>
+  </biblioteca>
+  
+  <g transform="translate(460, 220)">
+    <rect x="0" y="0" width="200" height="100" fill="#e8f6ff" stroke="#3498db" stroke-width="1"/>
+    <text x="100" y="30" class="center" text-anchor="middle">OpenRouter API</text>
+    <text x="100" y="50" class="center" text-anchor="middle">Modelos remotos</text>
+  </g>
+  
+  <g transform="translate(640, 220)">
+    <rect x="0" y="0" width="200" height="100" fill="#e8f6ff" stroke="#3498db" stroke-width="1"/>
+    <text x="100" y="30" class="center" text-anchor="middle">Agentes Local</text>
+    <text x="100" y="50" class="center" text-anchor="mode">LLMs CPU</text>
+  </g>
+  </svg>

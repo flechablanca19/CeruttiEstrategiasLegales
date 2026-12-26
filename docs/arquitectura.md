@@ -6,26 +6,31 @@
 
 ### `nginx-proxy`
 
-- Expone `9080` (HTTP) y `9443` (HTTPS).
-- Redirige todo el tráfico HTTP hacia HTTPS en el puerto `9443`.
-- Termina TLS con los certificados de `ssl/` montados en `/etc/nginx/ssl`.
-- Usa `auth_request` contra Authelia (`/api/authz/forward-auth`) antes de enviar
-  el tráfico a OpenWebUI.
+- Expone en HTTP local: `127.0.0.1:9080` (OpenWebUI) y `127.0.0.1:9091` (portal Authelia).
+- No usa TLS en desarrollo local; Nginx simula `https` hacia Authelia (que exige URLs
+  seguras), reescribe la URL de redirección por defecto a HTTP y elimina el flag
+  `Secure` de las cookies para que funcionen en `http://127.0.0.1`.
+- Usa `auth_request` contra Authelia (`/api/authz/auth-request`, `AuthRequest`) antes de
+  enviar el tráfico a OpenWebUI; sin sesión redirige al portal HTTP
+  `http://127.0.0.1:9091/`.
 - Inyecta los headers de identidad que devuelve Authelia:
   `Remote-User`, `Remote-Email`, `Remote-Name`, `Remote-Groups`.
 
 ### `authelia`
 
-- Portal y proveedor de autenticación con 2FA TOTP.
+- Portal y proveedor de autenticación con 2FA TOTP, servido por HTTP local a través de
+  Nginx en `http://127.0.0.1:9091` (Authelia escucha interno en `9091`).
 - Configuración en `authelia/config/configuration.yml` y usuarios en
   `authelia/config/users.yml`.
-- Política `two_factor` para `localhost` (grupo `admins`).
+- Política `two_factor` para `127.0.0.1` (grupo `admins`).
 - Protección contra fuerza bruta (`regulation`: 5 intentos / 2 min, ban 5 min).
-- Su almacenamiento local (`db.sqlite3`) se crea en `authelia/config/` (ignorado por Git).
+- Su almacenamiento local (`db.sqlite3`, usuario y TOTP de desarrollo) se guarda en
+  `authelia/config/` (ignorado por Git). El contenedor corre como uid/gid `1000:1000`
+  para mantener los archivos de configuración propiedad del usuario local.
 
 ### `openwebui`
 
-- Interfaz web principal, protegida por Nginx/Authelia en `9443`.
+- Interfaz web principal, protegida por Nginx/Authelia en `http://127.0.0.1:9080`.
 - Puerto directo `127.0.0.1:9300` solo para depuración local en el host.
 - Se conecta a Ollama por la red interna (`http://ollama:11434`).
 - Usa OpenRouter como backend compatible con OpenAI (`OPENAI_API_BASE_URL`,
@@ -39,21 +44,21 @@
 
 ### `ollama`
 
-- Motor de modelos locales. Publicado en `9143 → 11434`.
+- Motor de modelos locales. Publicado solo en localhost: `127.0.0.1:9143 → 11434`.
 - Modelos esperados: `nomic-embed-text` (embeddings) y `llava` (visión).
 - Persistencia en el volumen Docker `ollama_models`.
 
 ## Flujo de login
 
 ```text
-Navegador → https://127.0.0.1:9443 (Nginx)
+Navegador → http://127.0.0.1:9080 (Nginx)
                 │
-                ├─ auth_request /auth ──▶ Authelia :9091 /api/authz/forward-auth
+                ├─ auth_request /auth ──▶ Authelia :9091 /api/authz/auth-request
                 │                              │
                 │                        sin sesión → 401
                 │                              ▼
-                │                    302 a http://127.0.0.1:9091/?rd=...
-                │                    (login usuario/clave + TOTP)
+                │                    302 a http://127.0.0.1:9091/
+                │                    (portal HTTP: usuario/clave + TOTP)
                 │                              │
                 ▼                        sesión válida
         proxy_pass a openwebui:8080 ◀── headers Remote-User/Email/Name/Groups
@@ -66,7 +71,7 @@ Navegador → https://127.0.0.1:9443 (Nginx)
 
 - Red bridge: `celv1_net`.
 - Volúmenes Docker: `ollama_models`, `openwebui_data`.
-- Bind mounts: `./nginx/default.conf`, `./ssl`, `./authelia/config`.
+- Bind mounts: `./nginx/default.conf`, `./authelia/config` (`./ssl` solo si se activa TLS).
 
 ## Logging
 
@@ -78,7 +83,8 @@ Navegador → https://127.0.0.1:9443 (Nginx)
 ## Flujo de datos
 
 ```text
-biblioteca/ + expedientes/
+pdf/ ──scripts/convertir_pdf_a_md.sh (MarkItDown)──▶ markdown/
+biblioteca/ + markdown/ + expedientes/
         │
         ▼
 scripts/ingestar_docs.py ──POST /api/embed──▶ ollama (nomic-embed-text)

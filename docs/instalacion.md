@@ -5,7 +5,7 @@
 - Git
 - Docker + `docker compose` (plugin v2)
 - Python 3.9+
-- OpenSSL
+- OpenSSL (opcional, solo si se activa TLS)
 - `cron` (opcional, para backups automáticos)
 
 ## 1. Clonar e inicializar submódulos
@@ -16,7 +16,8 @@ cd CELV1
 git submodule update --init --recursive
 ```
 
-Esto descarga `agency-agents/` según `.gitmodules`.
+Esto descarga los submódulos declarados en `.gitmodules`:
+`agency-agents/` y `markitdown/` (conversor PDF → Markdown).
 
 ## 2. Configurar `.env`
 
@@ -45,40 +46,55 @@ El script es idempotente y realiza:
 
 1. Verificación de dependencias.
 2. Creación de directorios y `.env`.
-3. Verificación del submódulo `agency-agents`.
-4. Generación de certificados SSL de desarrollo.
-5. `docker compose up -d`.
-6. Descarga de modelos `nomic-embed-text` y `llava`.
-7. Inicialización de `basededatos/documentos.db`.
-8. Instalación del cronjob de backup (03:00 AM).
+3. Verificación de los submódulos `agency-agents` y `markitdown`.
+4. `docker compose up -d` (Nginx en HTTP local, sin certificados).
+5. Descarga de modelos `nomic-embed-text` y `llava`.
+6. Inicialización de `basededatos/documentos.db`.
+7. Instalación del cronjob de backup (03:00 AM).
 
 ## 4. Instalación manual (equivalente)
 
 ```bash
-./scripts/generate_ssl.sh
 docker compose up -d
 docker exec ollama ollama pull nomic-embed-text
 docker exec ollama ollama pull llava
 python3 scripts/ingestar_docs.py
 ./scripts/backup_db.sh
+
+# Opcional (TLS, no necesario para el modo local HTTP):
+# ./scripts/generate_ssl.sh
 ```
 
-## 5. Verificación y prueba de login
+## 5. Conversión PDF → Markdown (opcional)
+
+Colocar PDFs en `pdf/` y convertirlos a `markdown/`:
+
+```bash
+./scripts/convertir_pdf_a_md.sh           # modo manual
+./scripts/convertir_pdf_a_md.sh --watch   # modo automático (vigilancia)
+```
+
+La primera ejecución instala las dependencias de MarkItDown en
+`.markitdown-deps/` (sin `sudo`). La ingesta (`scripts/ingestar_docs.py`) ya
+incluye `markdown/` como fuente RAG.
+
+## 6. Verificación y prueba de login
 
 ```bash
 docker compose ps
-curl -k https://127.0.0.1:9443/health
-curl http://localhost:9080/health
+curl http://127.0.0.1:9080/health
+curl http://127.0.0.1:9091/api/health
 docker exec ollama ollama list
 docker compose logs --tail=50 openwebui authelia nginx-proxy
 ```
 
 Flujo de acceso:
 
-1. Abrir **https://127.0.0.1:9443** (aceptar el certificado autofirmado).
-2. Nginx redirige a **http://127.0.0.1:9091** (Authelia).
-3. Iniciar sesión con `soporte` / `soporte` (dev) y registrar el dispositivo TOTP.
-4. Al volver a `https://127.0.0.1:9443`, OpenWebUI recibe los headers confiables y
+1. Abrir **http://127.0.0.1:9080** (sin HTTPS ni advertencias de certificado).
+2. Nginx redirige a **http://127.0.0.1:9091** (portal HTTP local de Authelia).
+3. Iniciar sesión con `soporte` / `soporte` (dev) y el TOTP del QR local
+   `authelia/config/totp-soporte.png`.
+4. Al volver a `http://127.0.0.1:9080`, OpenWebUI recibe los headers confiables y
    entra automáticamente sin pedir otro login.
 
 Consultar `operacion.md` para ingesta y logs, y `seguridad.md` antes de exponer
