@@ -19,5 +19,5 @@
 ## Servicios a monitorear
 - `ollama` (API local, puerto 9143)
 - `openwebui` (puerto 9300)
-- `authelia` (2FA, puerto 9091)
-- `nginx-proxy` (SSL, puertos 9080/9443)
+- `authelia` (2FA, portal HTTP 9091 vía Nginx; interno 9091)
+- `nginx-proxy` (proxy HTTP local, puertos 9080/9091)

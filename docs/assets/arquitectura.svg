@@ -31,23 +31,23 @@
   <!-- Browser -->
   <rect class="box" x="40" y="120" width="200" height="110" fill="#334155"/>
   <text class="title" x="64" y="152">Usuario / Navegador</text>
-  <text class="sub" x="64" y="174">https://127.0.0.1:9443</text>
-  <text class="sub" x="64" y="194">http://localhost:9080 → HTTPS</text>
+  <text class="sub" x="64" y="174">http://127.0.0.1:9080</text>
+  <text class="sub" x="64" y="194">http://127.0.0.1:9080 (HTTP local)</text>
   <text class="sub" x="64" y="214">http://127.0.0.1:9091 (Authelia 2FA)</text>
 
   <!-- Nginx -->
   <rect class="box" x="330" y="120" width="230" height="130" fill="#1d4ed8"/>
   <text class="title" x="354" y="152">nginx-proxy</text>
-  <text class="sub" x="354" y="174">Proxy inverso + TLS</text>
-  <text class="port" x="354" y="196">9080 → 80 (redirect)</text>
-  <text class="port" x="354" y="216">9443 → 443 (SSL)</text>
+  <text class="sub" x="354" y="174">Proxy inverso HTTP local</text>
+  <text class="port" x="354" y="196">9080 → 80 (OpenWebUI)</text>
+  <text class="port" x="354" y="216">9091 → 8080 (Authelia)</text>
   <text class="sub" x="354" y="236">auth_request /auth</text>
 
   <!-- Authelia -->
   <rect class="box" x="330" y="310" width="230" height="120" fill="#7c3aed"/>
   <text class="title" x="354" y="342">authelia</text>
-  <text class="sub" x="354" y="364">2FA TOTP / ForwardAuth</text>
-  <text class="port" x="354" y="386">9091 → 9091</text>
+  <text class="sub" x="354" y="364">2FA TOTP / AuthRequest</text>
+  <text class="port" x="354" y="386">9091 → 8080 (portal proxy)</text>
   <text class="sub" x="354" y="406">config: authelia/config/</text>
 
   <!-- OpenWebUI -->
@@ -82,7 +82,7 @@
   <text class="sub" x="64" y="646">SQLite + embeddings (768 dim)</text>
   <text class="sub" x="64" y="676">scripts/backup_db.sh → backups/</text>
   <text class="sub" x="64" y="698">cron diario 03:00 (retención 14 días)</text>
-  <text class="sub" x="64" y="720">scripts/generate_ssl.sh → ssl/ (TLS)</text>
+  <text class="sub" x="64" y="720">scripts/generate_ssl.sh → ssl/ (TLS opcional)</text>
 
   <!-- Agents -->
   <rect class="box" x="400" y="500" width="300" height="230" fill="#1e293b" stroke="#334155"/>
@@ -90,7 +90,7 @@
   <text class="sub" x="424" y="558">AGENTS.md · jerarquía</text>
   <text class="sub" x="424" y="580">agents/profiles/ · 5 perfiles</text>
   <text class="sub" x="424" y="602">agency-agents/ · submódulo</text>
-  <text class="sub" x="424" y="624">nginx/default.conf · TLS + auth</text>
+  <text class="sub" x="424" y="624">nginx/default.conf · HTTP + auth</text>
   <text class="sub" x="424" y="646">docs/ · arquitectura y operación</text>
   <text class="sub" x="424" y="676">Login único: Authelia → headers</text>
   <text class="sub" x="424" y="698">OpenWebUI auto-login (Remote-*)</text>
@@ -98,8 +98,8 @@
   <!-- Login y observabilidad -->
   <rect class="box" x="760" y="500" width="390" height="230" fill="#1e293b" stroke="#334155"/>
   <text class="title" x="784" y="532">Login y observabilidad</text>
-  <text class="sub" x="784" y="558">Authelia 2FA + TOTP · ForwardAuth</text>
-  <text class="port" x="784" y="580">https://127.0.0.1:9443</text>
+  <text class="sub" x="784" y="558">Authelia 2FA + TOTP · AuthRequest</text>
+  <text class="port" x="784" y="580">http://127.0.0.1:9080</text>
   <text class="sub" x="784" y="602">OpenWebUI confía en Remote-Email/Name</text>
   <text class="sub" x="784" y="624">ENABLE_LOGIN_FORM=false (login único)</text>
   <text class="sub" x="784" y="654">Logs json-file rotados · GLOBAL_LOG_LEVEL</text>
@@ -108,7 +108,7 @@
 
   <!-- Edges -->
   <line class="edge" x1="240" y1="160" x2="326" y2="160"/>
-  <text class="label" x="252" y="150">HTTPS</text>
+  <text class="label" x="252" y="150">HTTP local</text>
 
   <line class="edge-green" x1="445" y1="250" x2="445" y2="306"/>
   <text class="label" x="455" y="284">/auth</text>

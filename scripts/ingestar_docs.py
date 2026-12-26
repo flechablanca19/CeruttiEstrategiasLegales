@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Script de ingesta multimodal: procesa archivos de biblioteca/ y expedientes/,
-genera embeddings locales con Ollama y los guarda en SQLite.
+Script de ingesta multimodal: procesa archivos de biblioteca/, markdown/ (PDFs
+convertidos) y expedientes/, genera embeddings locales con Ollama y los guarda en SQLite.
 
 Requisitos:
   - Python 3.9+ (solo biblioteca estándar para la base; PyMuPDF opcional para PDF)
@@ -26,6 +26,7 @@ from pathlib import Path
 # Directories
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BIBLIOTECA_DIR = PROJECT_ROOT / "biblioteca"
+MARKDOWN_DIR = PROJECT_ROOT / "markdown"
 EXPEDIENTES_DIR = PROJECT_ROOT / "expedientes"
 BASE_DATOS_DIR = PROJECT_ROOT / "basededatos"
 DB_PATH = BASE_DATOS_DIR / "documentos.db"
@@ -187,7 +188,7 @@ def proceso_archivos():
     omitidos = 0
     errores = 0
 
-    for base in (BIBLIOTECA_DIR, EXPEDIENTES_DIR):
+    for base in (BIBLIOTECA_DIR, MARKDOWN_DIR, EXPEDIENTES_DIR):
         for ruta in iterar_archivos(base):
             rel = ruta.relative_to(PROJECT_ROOT).as_posix()
             try:

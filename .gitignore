@@ -25,6 +25,13 @@ backups/
 # Expedientes (working files)
 expedientes/
 
+# Conversión PDF -> Markdown (archivos de trabajo)
+pdf/*
+!pdf/.gitkeep
+markdown/*
+!markdown/.gitkeep
+.markitdown-deps/
+
 # Docker secrets and credentials
 Dockerfile.secrets
 secrets/
@@ -33,6 +40,18 @@ credentials/
 # OS temporary files
 .DS_Store
 Thumbs.db
+
+# Importaciones bulk de Cerutti - mantener solo docs core en la raíz
+biblioteca/biblioteca-normativa/
+biblioteca/peritaje-informatico-forense/
+docs/biblioteca-normativa/
+docs/peritaje-informatico-forense/
+
+# Solo mantener archivos core en la raíz de cada directorio
+biblioteca/bibliografia_obligatoria.txt
+biblioteca/bibliografia_obligatoria_perito.txt
+docs/bibliografia_obligatoria.txt
+docs/bibliografia_obligatoria_perito.txt
 
 # Python
 __pycache__/
@@ -55,6 +74,7 @@ dist/
 # Authelia runtime data
 authelia/config/db.sqlite3
 authelia/config/notification.txt
+authelia/config/totp-*
 
 # Logs
 *.log

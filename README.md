@@ -1,116 +1,267 @@
-# CEL V1 · Entorno de IA local y agentes
+# CEL V1 · Entorno de IA Local
 
 ![Arquitectura CEL V1](docs/assets/arquitectura.svg)
 
 **CEL V1** es un entorno reproducible basado en Docker para ejecutar una interfaz de IA
 (OpenWebUI) con modelos locales (Ollama) y remotos (OpenRouter), protegida con 2FA (Authelia)
-detrás de un proxy inverso con TLS (Nginx). Incluye una base de conocimiento vectorial local
-en SQLite y una arquitectura de agentes coordinada por un **Administrador Principal**.
+bajo una arquitectura de agentes coordinada por un **Administrador Principal**.
 
-## Servicios y puertos
+## 🎯 Filosofía "HTTP Local, Sin HTTPS"
+
+Este entorno está diseñado para funcionar **100% en HTTP local**, sin certificados TLS ni advertencias de navegador.
+
+- **Acceso**: `http://127.0.0.1:9080` (OpenWebUI) y `http://127.0.0.1:9091` (Authelia)
+- **Sin TLS**: Todo el tráfico viaja en claro en localhost; solo para uso en máquina local
+- **2FA/TOTP**: Login con usuario `soporte`/`soporte` + código de 6 dígitos
+- **Modelos**: `nomic-embed-text` (embeddings) + modelos locales via Ollama
+
+## 📋 Índice de Documentación
+
+| Documento | Contenido |
+|---|---|
+| [`arquitectura.md`](docs/arquitectura.md) | Servicios, puertos, redes, volúmenes, login y flujo de datos |
+| [`instalacion.md`](docs/instalacion.md) | Requisitos, puesta en marcha, modelos y verificación |
+| [`operacion.md`](docs/operacion.md) | Ingesta RAG, backups, cron, logs y solución de problemas |
+| [`seguridad.md`](docs/seguridad.md) | Gestión de secretos, 2FA, TLS opcional y checklist de producción |
+| [`agentes.md`](docs/agentes.md) | Jerarquía de agentes, perfiles y flujo de coordinación |
+
+## 🛠️ Servicios y Puertos
 
 | Servicio | Imagen | Puerto host → contenedor | URL |
 |---|---|---|---|
-| `openwebui` | `ghcr.io/open-webui/open-webui:main` | `127.0.0.1:9300 → 8080` (solo localhost) | https://127.0.0.1:9443 (vía Nginx) |
-| `ollama` | `ollama/ollama:latest` | `9143 → 11434` | http://localhost:9143 |
-| `authelia` | `authelia/authelia:latest` | `127.0.0.1:9091 → 9091` | http://127.0.0.1:9091 |
-| `nginx-proxy` | `nginx:alpine` | `9080 → 80` (redirect), `9443 → 443` (SSL) | https://127.0.0.1:9443 |
+| `openwebui` | `ghcr.io/open-webui/open-webui:main` | `127.0.0.1:9300 → 8080` (solo localhost) | `http://127.0.0.1:9080` (vía Nginx) |
+| `ollama` | `ollama/ollama:latest` | `127.0.0.1:9143 → 11434` (solo localhost) | `http://127.0.0.1:9143` |
+| `authelia` | `authelia/authelia:latest` | interno `9091`; portal vía Nginx `127.0.0.1:9091 → 8080` | `http://127.0.0.1:9091` |
+| `nginx-proxy` | `nginx:alpine` | `127.0.0.1:9080→80` (OpenWebUI), `127.0.0.1:9091→8080` (Authelia) | — |
 
-## Login de OpenWebUI (Authelia 2FA)
-
-1. El navegador entra por **https://127.0.0.1:9443** (Nginx con TLS).
-2. Nginx valida la sesión contra Authelia (`auth_request` → `/api/authz/forward-auth`).
-3. Sin sesión, redirige al portal de Authelia (**http://127.0.0.1:9091**): usuario `soporte` / contraseña `soporte` (dev) + TOTP.
-4. Con sesión válida, Nginx inyecta `Remote-User`, `Remote-Email`, `Remote-Name` y `Remote-Groups`.
-5. OpenWebUI confía en esos headers y hace **auto-login** (sin pedir un segundo usuario/contraseña).
-
-> La contraseña de desarrollo y los secretos de Authelia deben cambiarse antes de exponer
-> el entorno (ver [`docs/seguridad.md`](docs/seguridad.md)).
-
-## Logging
-
-- Cada contenedor usa `json-file` con rotación (`10 MB`, 3 archivos).
-- OpenWebUI emite logs con `GLOBAL_LOG_LEVEL=INFO`.
-- Consulta:
-
-```bash
-docker compose logs -f openwebui
-docker compose logs -f authelia
-docker compose logs -f nginx-proxy
-docker compose logs -f ollama
-```
-
-## Inicio rápido
-
-```bash
-# 1. Configurar variables de entorno (revisar y poner API key si corresponde)
-cp .env.example .env
-chmod 600 .env
-$EDITOR .env
-
-# 2. Inicializar submódulo agency-agents
-git submodule update --init --recursive
-
-# 3. Instalación completa (certificados, docker compose, modelos, DB, cron)
-./scripts/setup_all.sh
-```
-
-Pasos manuales equivalentes:
-
-```bash
-./scripts/generate_ssl.sh                 # certificado autofirmado en ssl/
-docker compose up -d                      # levantar servicios
-python3 scripts/ingestar_docs.py          # crear/actualizar base vectorial
-./scripts/backup_db.sh                    # probar backup manual
-```
-
-## Estructura del repositorio
+### Flujo de Login (Authelia 2FA + OpenWebUI)
 
 ```text
-CELV1/
-├── README.md                  # esta portada
-├── AGENTS.md                  # reglas y jerarquía de agentes
-├── docker-compose.yml         # OpenWebUI + Ollama + Authelia + Nginx
-├── .env.example               # plantilla de variables (sin secretos)
-├── .gitmodules                # submódulo agency-agents
-├── agents/
-│   ├── README.md
-│   └── profiles/              # 5 perfiles propios (administrador, investigación, ...)
-├── agency-agents/             # submódulo: biblioteca de especialistas (MIT)
-├── authelia/config/           # configuration.yml + users.yml
-├── nginx/default.conf         # proxy inverso + TLS + ForwardAuth
-├── ssl/                       # certificados locales (ignorados por Git)
-├── scripts/
-│   ├── setup_all.sh           # instalación/configuración idempotente
-│   ├── backup_db.sh           # backup SQLite comprimido + retención
-│   ├── ingestar_docs.py       # ingesta multimodal + embeddings
-│   └── generate_ssl.sh        # certificado autofirmado de desarrollo
-├── biblioteca/                # corpus general para RAG
-├── expedientes/               # casos de trabajo (ignorado por Git)
-├── basededatos/               # documentos.db (ignorado por Git)
-├── backups/                   # respaldos comprimidos (ignorado por Git)
-└── docs/                      # documentación extendida y diagramas
+Navegador → http://127.0.0.1:9080 (Nginx)
+                │
+                ├─ auth_request /auth ──▶ Authelia :9091 /api/authz/auth-request
+                │                              │
+                │                        sin sesión → 401
+                │                              ▼
+                │                    302 a http://127.0.0.1:9091/
+                │                    (portal HTTP: usuario/clave + TOTP)
+                │                              │
+                ▼                        sesión válida
+        proxy_pass a openwebui:8080 ◀── headers Remote-User/Email/Name/Groups
+                │
+                ▼
+        OpenWebUI auto-login (trusted headers)
 ```
 
-## Documentación
+## 📦 Estructura del Repositorio
 
-- [`docs/README.md`](docs/README.md) — índice de documentación
-- [`docs/arquitectura.md`](docs/arquitectura.md) — servicios, redes, login y flujo de datos
-- [`docs/instalacion.md`](docs/instalacion.md) — instalación y puesta en marcha
-- [`docs/operacion.md`](docs/operacion.md) — ingesta, backups, logs y mantenimiento
-- [`docs/agentes.md`](docs/agentes.md) — arquitectura de agentes y perfiles
-- [`docs/seguridad.md`](docs/seguridad.md) — secretos, TLS, 2FA y buenas prácticas
-- [`AGENTS.md`](AGENTS.md) — reglas obligatorias de coordinación
+```
+CELV1/
+├── .env                 # Variables de entorno (OPENROUTER_API_KEY, etc.)
+├── .env.example         # Plantilla de variables (sin secretos)
+├── .gitignore           # Patrones de ignorado
+├── AGENTS.md            # Reglas y jerarquía de agentes
+├── Dockerfile           # (opcional)
+├── docker-compose.yml   # OpenWebUI + Ollama + Authelia + Nginx
+├── .gitmodules          # Submódulos (agency-agents, markitdown)
+├── AGENTS.md            # Jerarquía de agentes
+├── README.md            # Esta portada
+├──LICENSE               # Licencia MIT
+├── nginx/default.conf   # Proxy inverso HTTP local + AuthRequest
+├── scripts/           # Scripts de instalación y mantenimiento
+│   ├── setup_all.sh     # Instalación idempotente
+│   ├── backup_db.sh     # Backup SQLite comprimido
+│   ├── ingestar_docs.py # Ingesta multimodal + embeddings
+│   ├── convertir_pdf_a_md.sh  # PDF → Markdown
+│   └── generate_ssl.sh  # Certificado autofirmado opcional (TLS)
+├── ssl/               # Certificados TLS opcionales (ignorados por Git)
+├── pdf/               # PDFs de entrada (ignorados por Git)
+├── markdown/          # Markdown generados (ignorados por Git)
+├── biblioteca/        # Corpus para RAG (documentos core versionados)
+│   ├── 00-ordenamiento-completo.md
+│   ├── 01-constituciones.md
+│   ├── 02-tratados-internacionales.md
+│   ├── 03-tratados-interprovinciales.md
+│   ├── 04-codigos-de-fondo.md
+│   ├── 05-codigos-procesales.md
+│   ├── 06-leyes-especiales-nacionales.md
+│   ├── 07-leyes-especiales-rio-negro.md
+│   ├── README.md
+│   ├── indice.json
+│   ├── bibliografia_obligatoria.txt
+│   ├── bibliografia_obligatoria_perito.txt
+│   └── integracion-openwebui.md
+├── basededatos/         # base de datos SQLite (ignorada por Git)
+├── backups/           # Backups comprimidos (ignorados por Git)
+├── expedientes/       # Expedientes de trabajo (ignorados por Git)
+├── agentes/           # Perfiles de agentes propios
+│   ├── agente_administrador.md
+│   ├── agente_investigacion.md
+│   ├── agente_documentacion.md
+│   ├── agente_expedientes.md
+│   └── agente_soporte.md
+├── agency-agents/       # Submódulo: biblioteca de especialistas externos
+├── markitdown/          # Submódulo: conversor PDF → Markdown
+├── docs/              # Documentación extendida
+│   ├── arquitectura.md
+│   ├── instalacion.md
+│   ├── operacion.md
+│   ├── seguridad.md
+│   ├── agentes.md
+│   ├── README.md
+│   └── assets/          # Diagramas SVG
+├── biblioteca-normativa/  # Normativas completas (gitignorado, solo disco)
+├── peritaje-informatico-forense/  # Recursos forenses (gitignorado, solo disco)
+└── scripts/
+    └── ...
+```
 
-## Seguridad
+## 🤖 Arquitectura de Agentes
 
-- `.env` **no se versiona**: contiene `OPENROUTER_API_KEY` y configuración local.
-- Credenciales de desarrollo de Authelia: usuario `soporte` / contraseña `soporte`
-  (**cambiar antes de exponer el servicio**; ver `docs/seguridad.md`).
-- Los certificados de `ssl/` son autofirmados y están ignorados por Git.
-- Si alguna credencial se compartió o quedó expuesta en texto plano, **rotarla**.
+### Jerarquía
 
-## Estado del proyecto
+1. **Administrador Principal** — coordina, delega y valida todo el flujo
+2. **Investigación** — consulta la biblioteca y la base vectorial SQLite
+3. **Documentación** — mantiene `docs/` y `AGENTS.md`
+4. **Análisis de Expedientes** — procesa `expedientes/`
+5. **Soporte Técnico** — salud de servicios, logs y recuperación
 
-Repositorio en ordenamiento activo. Los cambios pendientes se dejan en el working tree
-para revisión antes de commitear.
+### Modelos Recomendados (OpenRouter)
+
+| Agente | Modelo | Propósito |
+|---|---|---|
+| Administrador Principal | `moonshotai/kimi-k3.2-flash` | Razonamiento complejo |
+| Investigación | `nomic-embed-text` + fallback | Búsqueda semántica en SQLite |
+| Documentación | `phi3:mini` (local) | Redacción y formateo |
+| Análisis de Expedientes | `llama3.2:3b` (local) | Procesamiento de texto |
+| Soporte Técnico | `phi3:mini` (local) | Monitoreo y recuperación |
+
+### Comandos de Control
+
+| Acción | Comando |
+|---|---|
+| Ver estado de archivos | `git status --short` |
+| Ver estado de servicios | `docker compose ps` |
+| Ingesta de conocimiento | `python3 scripts/ingestar_docs.py` |
+| Backup manual | `./scripts/backup_db.sh` |
+| Conversión PDF → MD | `./scripts/convertir_pdf_a_md.sh` |
+| Instalación completa | `./scripts/setup_all.sh` |
+
+## 🐋 Servicios Docker
+
+### Composición (`docker-compose.yml`)
+
+El archivo `docker-compose.yml` levanta 4 servicios en una red bridge `celv1_net`:
+
+1. **ollama** — motor de modelos locales (API en `127.0.0.1:9143`)
+2. **openwebui** — interfaz web de IA (protegida por Authelia, `127.0.0.1:9300`)
+3. **authelia** — capa de autenticación 2FA TOTP (portal en `127.0.0.1:9091`)
+4. **nginx-proxy** — proxy inverso HTTP local (puertos `127.0.0.1:9080` y `9091`)
+
+### Red y Volúmenes
+
+- **Red**: `celv1_net` (bridge Docker)
+- **Volúmenes**: `ollama_models` (persistencia de modelos), `openwebui_data` (persistencia de OpenWebUI)
+- **Bind mounts**: `./nginx/default.conf`, `./authelia/config` (solo HTTP, sin TLS)
+
+## 🔐 Seguridad
+
+### Credenciales de Desarrollo
+
+- **Usuario Authelia**: `soporte` / `soporte` **(CAMBIAR antes de producción)**
+- **OpenRouter API Key**: configurar en `.env` (se usa `moonshotai/kimi-k3.2-flash`)
+- **Contraseña SQLite**: sin protección adicional (archivo en `basededatos/`)
+
+### Checklist antes de Producción
+
+- [ ] Rotar `OPENROUTER_API_KEY` si estuvo expuesta
+- [ ] Cambiar contraseña de `soporte` en `authelia/config/users.yml`
+- [ ] Eliminar/regenerar `authelia/config/totp-soporte.*`
+- [ ] Reemplazar los tres secretos de `authelia/config/configuration.yml`
+- [ ] **No exponer este modo fuera de localhost sin TLS**
+- [ ] Restringir puertos publicados (`127.0.0.1:` o firewall)
+- [ ] Verificar login único y `ENABLE_LOGIN_FORM=false`
+- [ ] Revisar `docker compose config` y logs de arranque
+- [ ] Verificar que `.env`, `ssl/`, `backups/`, `expedientes/` y `*.db` no estén en Git
+- [ ] Configurar backups externos/offsite si los datos son críticos
+
+## 📦 Instalación Rápida
+
+```bash
+# 1. Clonar e inicializar
+git clone <URL> CELV1
+cd CELV1
+git submodule update --init --recursive
+
+# 2. Configurar entorno
+cp .env.example .env
+chmod 600 .env
+# EDITAR: OPENROUTER_API_KEY, DEFAULT_OPENROUTER_MODEL, TIMEZONE
+
+# 3. Levantar servicios
+./scripts/setup_all.sh
+
+# 4. Acceder
+#   - Abrir http://127.0.0.1:9080
+#   - Login: soporte / soporte (dev) + TOTP (QR en authelia/config/totp-soporte.png)
+#   - Al entrar, OpenWebUI recibe headers Remote-* y hace auto-login
+```
+
+## 📜 Licencia
+
+![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)
+
+Copyright (c) 2026 CEL V1 AI Env
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## 🔄 Actualización y Mantenimiento
+
+### Actualizar modelos Ollama
+
+```bash
+docker exec ollama ollama pull phi3:mini    # nuevo modelo
+docker exec ollama ollama pull nomic-embed-text  # embeddings
+```
+
+### Actualizar documentación
+
+```bash
+python3 scripts/ingestar_docs.py  # actualiza base SQLite
+```
+
+### Backup y Restore
+
+```bash
+# Backup
+./scripts/backup_db.sh
+
+# Restore
+tar -xzf backups/backup_db_YYYYMMDD_HHMMSS.tar.gz -C /tmp/restore
+cp /tmp/restore/documentos.db basededatos/documentos.db
+```
+
+### Logs
+
+```bash
+docker compose logs -f --tail=100 openwebui
+docker compose logs -f --tail=100 authelia
+docker compose logs -f --tail=100 nginx-proxy
+docker compose logs -f --tail=100 ollama
+```

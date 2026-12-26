@@ -8,8 +8,19 @@ server:
   address: 'tcp://:9091'
   endpoints:
     authz:
-      forward-auth:
-        implementation: 'ForwardAuth'
+      auth-request:
+        implementation: 'AuthRequest'
+        headers:
+          Remote-User:
+            user_attribute: 'username'
+          Remote-Groups:
+            user_attribute: 'groups'
+          Remote-Name:
+            user_attribute: 'display_name'
+          Remote-Email:
+            user_attribute: 'email'
+        authn_strategies:
+          - name: 'CookieSession'
 
 log:
   level: info
@@ -55,7 +66,9 @@ session:
   remember_me: 1M
   cookies:
     - domain: '127.0.0.1'
-      authelia_url: 'https://127.0.0.1:9443'
+      # Authelia exige https aquí; Nginx lo adapta a HTTP local (ver nginx/default.conf)
+      authelia_url: 'https://127.0.0.1:9091'
+      default_redirection_url: 'https://127.0.0.1:9080'
       name: 'authelia_session'
       same_site: 'lax'
       inactivity: '10m'

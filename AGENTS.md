@@ -80,8 +80,9 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 ## Comandos de Control
 - `./scripts/setup_all.sh` - Inicializar/reequilibrar todos los agentes y servicios
 - `./scripts/backup_db.sh` - Trigger backup (administrador only)
-- `python3 scripts/ingestar_docs.py` - Ingesta de biblioteca/ y expedientes/
-- `./scripts/generate_ssl.sh` - Generar certificado autofirmado de desarrollo
+- `./scripts/convertir_pdf_a_md.sh` - Convierte `pdf/` a `markdown/` (modo manual; `--watch` para automático)
+- `python3 scripts/ingestar_docs.py` - Ingesta de biblioteca/, markdown/ y expedientes/
+- `./scripts/generate_ssl.sh` - Generar certificado autofirmado (opcional, solo si se activa TLS)
 - `docker compose ps` - Ver estado de los servicios
 - `git status --short` - Verificar estado actual de los ficheros
 

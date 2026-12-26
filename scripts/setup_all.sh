@@ -100,7 +100,6 @@ DEPENDENCIES_OK=true
 check_dependency "Git" "git" || DEPENDENCIES_OK=false
 check_dependency "Docker" "docker" || DEPENDENCIES_OK=false
 check_dependency "Python 3" "python3" || DEPENDENCIES_OK=false
-check_dependency "OpenSSL" "openssl" || DEPENDENCIES_OK=false
 
 if docker compose version >/dev/null 2>&1; then
     print_success "Docker Compose está disponible"
@@ -125,7 +124,7 @@ fi
 # ==================================----------------------
 print_step "ETAPA 2: Estructura de directorios y configuración"
 
-for dir in biblioteca basededatos docs expedientes scripts backups ssl; do
+for dir in biblioteca basededatos docs expedientes scripts backups ssl pdf markdown; do
     mkdir -p "${PROJECT_ROOT}/$dir"
     print_success "Directorio verificado: $dir"
 done
@@ -147,13 +146,20 @@ fi
 # ==================================----------------------
 # ETAPA 3: Dependencias externas (submódulos)
 # ==================================----------------------
-print_step "ETAPA 3: Verificar submódulo agency-agents"
+print_step "ETAPA 3: Verificar submódulos (agency-agents y markitdown)"
 
 if [ -f "${PROJECT_ROOT}/.gitmodules" ]; then
     git -C "$PROJECT_ROOT" submodule update --init --recursive \
         || print_warn "No se pudo inicializar el submódulo (revisar red/config git)"
 else
     print_warn ".gitmodules no encontrado"
+fi
+
+MARKITDOWN_DIR="${PROJECT_ROOT}/markitdown"
+if [ -d "$MARKITDOWN_DIR/packages/markitdown" ]; then
+    print_success "markitdown presente"
+else
+    print_warn "markitdown no está clonado (ejecutar: git submodule update --init --recursive)"
 fi
 
 AGENCY_AGENTS_DIR="${PROJECT_ROOT}/agency-agents"
@@ -170,15 +176,10 @@ else
 fi
 
 # ==================================----------------------
-# ETAPA 4: Certificados SSL de desarrollo
+# ETAPA 4: Modo HTTP local (sin certificados TLS)
 # ==================================----------------------
-print_step "ETAPA 4: Certificados SSL"
-
-if [ -x "${SCRIPTS_DIR}/generate_ssl.sh" ]; then
-    "${SCRIPTS_DIR}/generate_ssl.sh"
-else
-    print_warn "scripts/generate_ssl.sh no encontrado o no ejecutable"
-fi
+print_step "ETAPA 4: Modo HTTP local"
+print_success "Nginx expone OpenWebUI en http://127.0.0.1:9080 y Authelia en http://127.0.0.1:9091 (sin TLS)"
 
 # ==================================----------------------
 # ETAPA 5: Levantar Docker Compose
@@ -255,8 +256,8 @@ echo -e "${GREEN}  CEL V1 AI ENV - INSTALACIÓN COMPLETADA${NC}"
 echo -e "${GREEN}========================================${NC}\n"
 
 echo -e "${BLUE}Directorio del proyecto:${NC} ${PROJECT_ROOT}"
-echo -e "${BLUE}OpenWebUI (login vía Authelia):${NC} https://127.0.0.1:9443 (HTTP 9080 redirige a HTTPS)"
-echo -e "${BLUE}Authelia (portal 2FA):${NC} http://127.0.0.1:9091"
+echo -e "${BLUE}OpenWebUI (login vía Authelia, HTTP local):${NC} http://127.0.0.1:9080"
+echo -e "${BLUE}Authelia (portal 2FA HTTP local):${NC} http://127.0.0.1:9091"
 echo -e "${BLUE}OpenWebUI directo (solo localhost):${NC} http://127.0.0.1:9300"
 echo -e "${BLUE}Ollama API:${NC} http://localhost:9143"
 echo -e "${BLUE}OpenRouter API:${NC} configurada vía OPENROUTER_API_KEY en .env"
@@ -266,6 +267,9 @@ echo -e "${BLUE}Cronjob Backups:${NC} Diario a las 03:00 AM"
 echo -e "\n${YELLOW}Credenciales y configuración:${NC}"
 echo -e "  - .env contiene OPENROUTER_API_KEY (nunca commitear)"
 echo -e "  - Login único vía Authelia: usuario dev soporte / soporte (CAMBIAR en producción)"
+if [ -f "${PROJECT_ROOT}/authelia/config/totp-soporte.png" ]; then
+    echo -e "  - TOTP dev: escanear ${PROJECT_ROOT}/authelia/config/totp-soporte.png"
+fi
 echo -e "  - OpenWebUI confía en headers Remote-Email/Remote-Name de Authelia"
 echo -e "  - .gitignore bloquea .env, *.key, *.pem, *.db, backups y expedientes"
 
@@ -276,7 +280,8 @@ echo -e "  - agente_documentacion.md"
 echo -e "  - agente_expedientes.md"
 echo -e "  - agente_soporte.md"
 
-echo -e "\n${BLUE}Documentación:${NC} docs/README.md"
+echo -e "\n${BLUE}Conversión PDF -> MD:${NC} ./scripts/convertir_pdf_a_md.sh (pdf/ -> markdown/)"
+echo -e "${BLUE}Documentación:${NC} docs/README.md"
 echo -e "${BLUE}Logs de instalación:${NC} ${LOG_FILE}"
 
 echo -e "\n${GREEN}========================================${NC}"
