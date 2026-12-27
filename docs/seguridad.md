@@ -2,7 +2,11 @@
 
 ## Gestión de secretos
 
-- `.env` está ignorado por Git y contiene `OPENROUTER_API_KEY` y configuración local.
+- `.env` está ignorado por Git y contiene `OPENROUTER_API_KEY`, `FREELMAPI_API_KEY` y
+  configuración local.
+- `./freellmapi/` (`.env` con `ENCRYPTION_KEY`, `freellmapi.config.json` y base
+  `data/freeapi.db`) está ignorado por Git; sus claves están cifradas y la clave
+  unificada nunca debe commitearse.
 - Usar `.env.example` como plantilla; nunca copiar secretos reales a archivos versionados.
 - Permisos recomendados: `chmod 600 .env`.
 - La clave de OpenRouter se inyecta en el contenedor de OpenWebUI como
@@ -72,7 +76,7 @@ openssl rand -hex 32   # storage.encryption_key
 
 ## Checklist antes de producción
 
-- [ ] Rotar `OPENROUTER_API_KEY` si estuvo expuesta.
+- [ ] Rotar `OPENROUTER_API_KEY` y `FREELMAPI_API_KEY` si estuvieron expuestas.
 - [ ] Cambiar contraseña de `soporte` en `authelia/config/users.yml`.
 - [ ] Eliminar/regenerar `authelia/config/totp-soporte.*` y el TOTP de desarrollo
       en `authelia/config/db.sqlite3`.
@@ -80,8 +84,8 @@ openssl rand -hex 32   # storage.encryption_key
 - [ ] Activar TLS real si el servicio se expone fuera de localhost y reemplazar
       certificados autofirmados por certificados de CA confiable.
 - [ ] Restringir puertos publicados (usar `127.0.0.1:` o firewall) y confirmar que
-      OpenWebUI (`9080`), portal Authelia (`9091`) y Ollama (`127.0.0.1:9143`)
-      solo escuchan en localhost.
+      OpenWebUI (`9080`), portal Authelia (`9091`), FreeLLMAPI (`127.0.0.1:3001`) y
+      el acceso directo de OpenWebUI (`127.0.0.1:9300`) solo escuchan en localhost.
 - [ ] Verificar que el login único funcione (Authelia → headers → OpenWebUI) y que
       `ENABLE_LOGIN_FORM=false` impida saltarse la 2FA.
 - [ ] Revisar `docker compose config` y logs de arranque.

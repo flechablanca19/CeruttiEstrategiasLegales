@@ -1,4 +1,4 @@
-# docker-compose.yml - OpenWebUI + Ollama + 2FA (Authelia) - HTTP local
+# docker-compose.yml - OpenWebUI + OpenRouter/FreeLLMAPI + 2FA (Authelia) - HTTP local
 # Servicios para el entorno CEL V1 IA - Puertos en rango 9000+
 
 networks:
@@ -7,19 +7,25 @@ networks:
 
 services:
 
-  # --- Ollama: LLM local con modelos de texto y visión ---
-  ollama:
-    image: ollama/ollama:latest
-    container_name: ollama
+  # --- FreeLLMAPI: agregador de modelos gratuitos (API OpenAI-compatible) ---
+  freellmapi:
+    image: ghcr.io/tashfeenahmed/freellmapi:latest
+    container_name: freellmapi
     restart: unless-stopped
-    ports:
-      # Solo localhost (API local para scripts/agentes)
-      - "127.0.0.1:9143:11434"
+    env_file:
+      - ./freellmapi/.env
     environment:
-      - OLLAMA_HOST=0.0.0.0:11434
+      - NODE_ENV=production
+      - PORT=3001
       - TZ=${TIMEZONE:-UTC}
+      - FREEAPI_CONFIG_PATH=/app/config/freellmapi.config.json
+      - FREEAPI_DB_PATH=/app/server/data/freeapi.db
+    ports:
+      # Solo localhost; OpenWebUI lo consume por la red interna celv1_net
+      - "127.0.0.1:3001:3001"
     volumes:
-      - ollama_models:/root/.ollama
+      - ./freellmapi/freellmapi.config.json:/app/config/freellmapi.config.json:ro
+      - ./freellmapi/data:/app/server/data
     networks:
       - celv1_net
     logging:
@@ -28,9 +34,9 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/ping').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 30s
-      timeout: 10s
+      timeout: 5s
       retries: 5
       start_period: 20s
 
@@ -40,18 +46,17 @@ services:
     container_name: openwebui
     restart: unless-stopped
     depends_on:
-      ollama:
+      freellmapi:
         condition: service_healthy
     ports:
       # Solo accesible en localhost; el acceso normal es vía Nginx/Authelia (9080)
       - "127.0.0.1:9300:8080"
     environment:
       - TZ=${TIMEZONE:-UTC}
-      # Conexión a Ollama dentro de la red de Docker
-      - OLLAMA_BASE_URL=http://ollama:11434
-      # OpenRouter como API compatible con OpenAI
-      - OPENAI_API_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
-      - OPENAI_API_KEY=${OPENROUTER_API_KEY}
+      # Solo proveedores remotos: OpenRouter y FreeLLMAPI (sin Ollama local)
+      - ENABLE_OLLAMA_API=false
+      - OPENAI_API_BASE_URLS=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1};${FREELMAPI_BASE_URL:-http://freellmapi:3001/v1}
+      - OPENAI_API_KEYS=${OPENROUTER_API_KEY};${FREELMAPI_API_KEY}
       - DEFAULT_MODELS=${DEFAULT_OPENROUTER_MODEL:-anthropic/claude-3.5-sonnet}
       # --- Login delegado en Authelia (trusted headers) ---
       - WEBUI_AUTH=true
@@ -64,7 +69,7 @@ services:
       - GLOBAL_LOG_LEVEL=INFO
       - LOG_LEVEL=INFO
     volumes:
-      - openwebui_data:/data
+      - openwebui_data:/app/backend/data
     networks:
       - celv1_net
     logging:
@@ -115,5 +120,4 @@ services:
         max-file: "3"
 
 volumes:
-  ollama_models:
   openwebui_data:

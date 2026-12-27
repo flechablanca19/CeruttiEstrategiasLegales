@@ -72,7 +72,7 @@ ask_for_api_key() {
     fi
 
     echo ""
-    echo -n "Ingresa OpenRouter API Key (o presiona Enter para usar modelos locales solo): "
+    echo -n "Ingresa OpenRouter API Key (o presiona Enter para configurarla después): "
     read -r api_key
 
     if [ ! -f "${PROJECT_ROOT}/.env" ]; then
@@ -81,7 +81,7 @@ ask_for_api_key() {
     fi
 
     if [ -z "$api_key" ]; then
-        print_warn "Sin API Key de OpenRouter. Usará modelos locales solamente."
+        print_warn "Sin API Key de OpenRouter. Configurarla en .env antes de chatear."
         sed -i 's/^OPENROUTER_API_KEY=.*/OPENROUTER_API_KEY=/' "${PROJECT_ROOT}/.env"
     else
         sed -i "s/^OPENROUTER_API_KEY=.*/OPENROUTER_API_KEY=${api_key}/" "${PROJECT_ROOT}/.env"
@@ -184,7 +184,7 @@ print_success "Nginx expone OpenWebUI en http://127.0.0.1:9080 y Authelia en htt
 # ==================================----------------------
 # ETAPA 5: Levantar Docker Compose
 # ==================================----------------------
-print_step "ETAPA 5: Levantar Docker Compose (OpenWebUI + Ollama + Authelia + Nginx)"
+print_step "ETAPA 5: Levantar Docker Compose (OpenWebUI + FreeLLMAPI + Authelia + Nginx)"
 
 if [ -f "${PROJECT_ROOT}/docker-compose.yml" ]; then
     (cd "$PROJECT_ROOT" && docker compose up -d)
@@ -195,26 +195,21 @@ else
 fi
 
 # ==================================----------------------
-# ETAPA 6: Descargar modelos locales en Ollama
+# ETAPA 6: Verificar FreeLLMAPI
 # ==================================----------------------
-print_step "ETAPA 6: Descargar modelos locales en Ollama"
+print_step "ETAPA 6: Verificar FreeLLMAPI (proveedor gratuito OpenAI-compatible)"
 
-print_step "Esperando a que Ollama esté listo..."
 for _ in $(seq 1 30); do
-    if docker exec ollama ollama list >/dev/null 2>&1; then
+    if curl -fsS -m 3 http://127.0.0.1:3001/api/ping >/dev/null 2>&1; then
         break
     fi
     sleep 2
 done
 
-if docker ps --format '{{.Names}}' | grep -qx "ollama"; then
-    print_success "Ollama está corriendo"
-    print_step "Descargando modelo nomic-embed-text..."
-    docker exec ollama ollama pull nomic-embed-text || print_warn "No se pudo descargar nomic-embed-text"
-    print_step "Descargando modelo llava (multimodal)..."
-    docker exec ollama ollama pull llava || print_warn "No se pudo descargar llava"
+if curl -fsS -m 3 http://127.0.0.1:3001/api/ping >/dev/null 2>&1; then
+    print_success "FreeLLMAPI responde en http://127.0.0.1:3001"
 else
-    print_error "Ollama no está corriendo. Los modelos se descargarán al próximo inicio."
+    print_warn "FreeLLMAPI no respondió. Revisar ./freellmapi/.env y config JSON (ignorados por Git)."
 fi
 
 # ==================================----------------------
@@ -222,11 +217,11 @@ fi
 # ==================================----------------------
 print_step "ETAPA 7: Inicializar base de datos SQLite"
 
-python3 "${SCRIPTS_DIR}/ingestar_docs.py"
+python3 "${SCRIPTS_DIR}/ingestar_docs.py" || true
 if [ -f "$DB_PATH" ]; then
-    print_success "Base de datos SQLite lista en $DB_PATH"
+    print_success "Base RAG SQLite existente en $DB_PATH (ingesta desactivada sin embeddings)"
 else
-    print_error "No se pudo inicializar la base de datos en $DB_PATH"
+    print_warn "No existe $DB_PATH; el RAG SQLite no tiene índice inicial"
 fi
 
 # ==================================----------------------
@@ -259,13 +254,13 @@ echo -e "${BLUE}Directorio del proyecto:${NC} ${PROJECT_ROOT}"
 echo -e "${BLUE}OpenWebUI (login vía Authelia, HTTP local):${NC} http://127.0.0.1:9080"
 echo -e "${BLUE}Authelia (portal 2FA HTTP local):${NC} http://127.0.0.1:9091"
 echo -e "${BLUE}OpenWebUI directo (solo localhost):${NC} http://127.0.0.1:9300"
-echo -e "${BLUE}Ollama API:${NC} http://localhost:9143"
+echo -e "${BLUE}FreeLLMAPI:${NC} http://127.0.0.1:3001 (API OpenAI-compatible en /v1)"
 echo -e "${BLUE}OpenRouter API:${NC} configurada vía OPENROUTER_API_KEY en .env"
 echo -e "${BLUE}Base de Datos:${NC} ${DB_PATH}"
 echo -e "${BLUE}Cronjob Backups:${NC} Diario a las 03:00 AM"
 
 echo -e "\n${YELLOW}Credenciales y configuración:${NC}"
-echo -e "  - .env contiene OPENROUTER_API_KEY (nunca commitear)"
+echo -e "  - .env contiene OPENROUTER_API_KEY y FREELMAPI_API_KEY (nunca commitear)"
 echo -e "  - Login único vía Authelia: usuario dev soporte / soporte (CAMBIAR en producción)"
 if [ -f "${PROJECT_ROOT}/authelia/config/totp-soporte.png" ]; then
     echo -e "  - TOTP dev: escanear ${PROJECT_ROOT}/authelia/config/totp-soporte.png"

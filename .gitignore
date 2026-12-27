@@ -76,6 +76,9 @@ authelia/config/db.sqlite3
 authelia/config/notification.txt
 authelia/config/totp-*
 
+# FreeLLMAPI (config, claves y base local - no versionar)
+/freellmapi/
+
 # Logs
 *.log
 scripts/backup.log

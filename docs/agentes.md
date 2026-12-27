@@ -23,11 +23,12 @@ Ubicados en `agents/profiles/` (versionados en este repositorio, fuera del subm�
 
 | Agente | Perfil | Modelo recomendado | Ámbito |
 |---|---|---|---|
-| Administrador Principal | [`agente_administrador.md`](../agents/profiles/agente_administrador.md) | OpenRouter `moonshotai/kimi-k3.2-flash` (flagship) o `phi3:mini` local | Coordinación y validación |
-| Investigación | [`agente_investigacion.md`](../agents/profiles/agente_investigacion.md) | OpenRouter free + fallback (`moonshotai/kimi-k3.2-flash`); `nomic-embed-text` local | `biblioteca/`, SQLite vectorial |
-| Documentación | [`agente_documentacion.md`](../agents/profiles/agente_documentacion.md) | OpenRouter ligero (`moonshotai/kimi-k3.2-flash`) o `phi3:mini` local | `docs/`, `AGENTS.md`, `README.md` |
-| Análisis de Expedientes | [`agente_expedientes.md`](../agents/profiles/agente_expedientes.md) | Multimodal (`llava`) si aplica o `phi3:mini` local para texto | `expedientes/` |
-| Soporte Técnico | [`agente_soporte.md`](../agents/profiles/agente_soporte.md) | OpenRouter rápido (`moonshotai/kimi-k3.2-flash`) o `phi3:mini` local | Servicios, logs, backups |
+| Administrador Principal | [`agente_administrador.md`](../agents/profiles/agente_administrador.md) | OpenRouter `moonshotai/kimi-k3.2-flash` (flagship) o FreeLLMAPI | Coordinación y validación |
+| Investigación | [`agente_investigacion.md`](../agents/profiles/agente_investigacion.md) | OpenRouter free + fallback (`moonshotai/kimi-k3.2-flash`) / FreeLLMAPI; RAG SQLite existente | `biblioteca/`, SQLite vectorial |
+| Documentación | [`agente_documentacion.md`](../agents/profiles/agente_documentacion.md) | OpenRouter ligero (`moonshotai/kimi-k3.2-flash`) o FreeLLMAPI | `docs/`, `AGENTS.md`, `README.md` |
+| Análisis de Expedientes | [`agente_expedientes.md`](../agents/profiles/agente_expedientes.md) | Multimodal de OpenRouter (visión) o FreeLLMAPI/OpenRouter para texto | `expedientes/` |
+| Soporte Técnico | [`agente_soporte.md`](../agents/profiles/agente_soporte.md) | OpenRouter (`moonshotai/kimi-k3.2-flash`) o FreeLLMAPI (`auto`) | Servicios, logs, backups |
+| Perito Informático Forense | [`agente_perito_forense.md`](../agents/profiles/agente_perito_forense.md) | OpenRouter `moonshotai/kimi-k3.2-flash` (tools) o FreeLLMAPI; visión vía OpenRouter | Evidencia digital, pericia, cadena de custodia |
 
 ## Biblioteca externa
 
@@ -44,4 +45,4 @@ Los perfiles propios del proyecto se mantienen separados en `agents/`.
 | Backup (solo administrador) | `./scripts/backup_db.sh` |
 | Ver estado de archivos | `git status --short` |
 | Ver estado de servicios | `docker compose ps` |
-| Ingesta de conocimiento | `python3 scripts/ingestar_docs.py` |
+| Ingesta de conocimiento (RAG) | `python3 scripts/ingestar_docs.py` (desactivada: requiere proveedor de embeddings) |

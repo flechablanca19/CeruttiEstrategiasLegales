@@ -28,11 +28,15 @@ chmod 600 .env
 
 Editar como mínimo:
 
-- `OPENROUTER_API_KEY`: clave de OpenRouter (si se usan modelos remotos).
-- `DEFAULT_OPENROUTER_MODEL`: modelo por defecto.
+- `OPENROUTER_API_KEY`: clave de OpenRouter.
+- `DEFAULT_OPENROUTER_MODEL`: modelo por defecto (`moonshotai/kimi-k3.2-flash`).
 - `TIMEZONE`: zona horaria local.
-- `OLLAMA_BASE_URL`: por defecto `http://localhost:9143` (puerto host del compose).
+- `FREELMAPI_API_KEY`: clave unificada de FreeLLMAPI (panel local en
+  `http://127.0.0.1:3001`).
+- `FREELMAPI_BASE_URL`: por defecto `http://freellmapi:3001/v1` (red interna Docker).
 - `LOG_LEVEL`: nivel de logs (`DEBUG`, `INFO`, `WARNING`, `ERROR`).
+- Para FreeLLMAPI en Docker, preparar `./freellmapi/.env` (`ENCRYPTION_KEY`),
+  `./freellmapi/freellmapi.config.json` y `./freellmapi/data/freeapi.db` (ignorados por Git).
 
 > El archivo `.env` está en `.gitignore` y nunca debe commitearse.
 
@@ -48,17 +52,14 @@ El script es idempotente y realiza:
 2. Creación de directorios y `.env`.
 3. Verificación de los submódulos `agency-agents` y `markitdown`.
 4. `docker compose up -d` (Nginx en HTTP local, sin certificados).
-5. Descarga de modelos `nomic-embed-text` y `llava`.
-6. Inicialización de `basededatos/documentos.db`.
+5. Arranque de `freellmapi` (Docker) y espera de salud.
+6. Inicialización de `basededatos/documentos.db` (índice RAG existente).
 7. Instalación del cronjob de backup (03:00 AM).
 
 ## 4. Instalación manual (equivalente)
 
 ```bash
 docker compose up -d
-docker exec ollama ollama pull nomic-embed-text
-docker exec ollama ollama pull llava
-python3 scripts/ingestar_docs.py
 ./scripts/backup_db.sh
 
 # Opcional (TLS, no necesario para el modo local HTTP):
@@ -76,7 +77,8 @@ Colocar PDFs en `pdf/` y convertirlos a `markdown/`:
 
 La primera ejecución instala las dependencias de MarkItDown en
 `.markitdown-deps/` (sin `sudo`). La ingesta (`scripts/ingestar_docs.py`) ya
-incluye `markdown/` como fuente RAG.
+incluye `markdown/` como fuente RAG, pero está **desactivada** mientras no se
+configure un proveedor de embeddings (Ollama fue eliminado).
 
 ## 6. Verificación y prueba de login
 
@@ -84,8 +86,9 @@ incluye `markdown/` como fuente RAG.
 docker compose ps
 curl http://127.0.0.1:9080/health
 curl http://127.0.0.1:9091/api/health
-docker exec ollama ollama list
-docker compose logs --tail=50 openwebui authelia nginx-proxy
+docker compose ps
+curl -m 5 -o /dev/null -w "freellmapi: %{http_code}\n" http://127.0.0.1:3001/api/ping
+docker compose logs --tail=50 openwebui freellmapi authelia nginx-proxy
 ```
 
 Flujo de acceso:

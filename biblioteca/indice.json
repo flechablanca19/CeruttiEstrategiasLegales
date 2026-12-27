@@ -1,0 +1,689 @@
+{
+  "version": 1,
+  "titulo": "Biblioteca jurídica del estudio",
+  "alcance": ["República Argentina", "Provincia de Río Negro"],
+  "actualizado": "2026-12-04",
+  "archivoCompleto": "00-ordenamiento-completo.md",
+  "advertencia": "Compilación de consulta interna. Verificar vigencia y texto oficial antes de citar.",
+  "categorias": [
+    {
+      "id": "constituciones",
+      "nombre": "Constituciones",
+      "archivo": "01-constituciones.md",
+      "normas": [
+        {
+          "norma": "Constitución de la Nación Argentina",
+          "tipo": "constitución",
+          "jurisdiccion": "Nación",
+          "nota": "1853; reformas de 1860, 1866, 1898, 1957 y reforma integral de 1994"
+        },
+        {
+          "norma": "Constitución de la Provincia de Río Negro",
+          "tipo": "constitución",
+          "jurisdiccion": "Río Negro",
+          "nota": "1957; reforma integral de 1988"
+        }
+      ]
+    },
+    {
+      "id": "tratados-internacionales",
+      "nombre": "Tratados internacionales",
+      "archivo": "02-tratados-internacionales.md",
+      "normas": [
+        {
+          "norma": "Declaración Americana de los Derechos y Deberes del Hombre",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "1948; jerarquía constitucional (art. 75 inc. 22 CN)"
+        },
+        {
+          "norma": "Declaración Universal de Derechos Humanos",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "1948; jerarquía constitucional (art. 75 inc. 22 CN)"
+        },
+        {
+          "norma": "Convención Americana sobre Derechos Humanos – Pacto de San José de Costa Rica",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.054; jerarquía constitucional"
+        },
+        {
+          "norma": "Pacto Internacional de Derechos Económicos, Sociales y Culturales",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.313; jerarquía constitucional"
+        },
+        {
+          "norma": "Pacto Internacional de Derechos Civiles y Políticos y su Protocolo Facultativo",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.313; jerarquía constitucional"
+        },
+        {
+          "norma": "Convención para la Prevención y la Sanción del Delito de Genocidio",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Decreto-Ley 6286/56; jerarquía constitucional"
+        },
+        {
+          "norma": "Convención Internacional sobre la Eliminación de todas las Formas de Discriminación Racial",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 17.722; jerarquía constitucional"
+        },
+        {
+          "norma": "Convención sobre la Eliminación de todas las Formas de Discriminación contra la Mujer – CEDAW",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.179; jerarquía constitucional"
+        },
+        {
+          "norma": "Convención contra la Tortura y otros Tratos o Penas Crueles, Inhumanos o Degradantes",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.338; jerarquía constitucional"
+        },
+        {
+          "norma": "Convención sobre los Derechos del Niño",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.849; jerarquía constitucional"
+        },
+        {
+          "norma": "Convención Interamericana sobre Desaparición Forzada de Personas",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.820; jerarquía constitucional"
+        },
+        {
+          "norma": "Convención sobre la Imprescriptibilidad de los Crímenes de Guerra y de los Crímenes de Lesa Humanidad",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 25.778; jerarquía constitucional"
+        },
+        {
+          "norma": "Convención sobre los Derechos de las Personas con Discapacidad",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 27.044; jerarquía constitucional"
+        },
+        {
+          "norma": "Convención Interamericana sobre la Protección de los Derechos Humanos de las Personas Mayores",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 27.700; jerarquía constitucional"
+        },
+        {
+          "norma": "Tratado de Asunción y Protocolo de Ouro Preto",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.981; MERCOSUR; jerarquía supralegal"
+        },
+        {
+          "norma": "Convención de Viena sobre el Derecho de los Tratados",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 19.865"
+        },
+        {
+          "norma": "Estatuto de Roma de la Corte Penal Internacional",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 25.390"
+        },
+        {
+          "norma": "Convenio 169 de la OIT sobre Pueblos Indígenas y Tribales",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.071"
+        },
+        {
+          "norma": "Acuerdo de Escazú",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 27.566; acceso a la información, participación y justicia ambiental"
+        },
+        {
+          "norma": "Acuerdo de París sobre Cambio Climático",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 27.270"
+        },
+        {
+          "norma": "Tratado de Paz y Amistad entre Argentina y Chile de 1984",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.172"
+        },
+        {
+          "norma": "Tratado del Río de la Plata y su Frente Marítimo",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 20.645"
+        },
+        {
+          "norma": "Convención de las Naciones Unidas sobre el Derecho del Mar – CONVEMAR",
+          "tipo": "tratado",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.543"
+        }
+      ]
+    },
+    {
+      "id": "tratados-interprovinciales",
+      "nombre": "Tratados interprovinciales",
+      "archivo": "03-tratados-interprovinciales.md",
+      "normas": [
+        {
+          "norma": "Tratado Fundacional de la Región de la Patagonia",
+          "tipo": "tratado interprovincial",
+          "jurisdiccion": "Río Negro",
+          "nota": "1996; Ley E N° 3051; La Pampa, Neuquén, Río Negro, Chubut, Santa Cruz y Tierra del Fuego"
+        },
+        {
+          "norma": "Estatuto del Parlamento Patagónico",
+          "tipo": "tratado interprovincial",
+          "jurisdiccion": "Río Negro",
+          "nota": "Región Patagónica"
+        },
+        {
+          "norma": "Tratado de Creación de la Autoridad Interjurisdiccional de las Cuencas de los Ríos Limay, Neuquén y Negro – AIC",
+          "tipo": "tratado interprovincial",
+          "jurisdiccion": "Río Negro",
+          "nota": "1985; Ley Nacional 23.896 y Ley Provincial Q N° 2178"
+        },
+        {
+          "norma": "Tratado del Comité Interjurisdiccional del Río Colorado – COIRCO",
+          "tipo": "tratado interprovincial",
+          "jurisdiccion": "Río Negro",
+          "nota": "1976; Ley Nacional 21.611 y Ley Provincial Q N° 1207"
+        },
+        {
+          "norma": "Convenio de Creación del Ente Ejecutivo Presa de Embalse Casa de Piedra",
+          "tipo": "convenio interprovincial",
+          "jurisdiccion": "Río Negro",
+          "nota": "Río Negro, La Pampa y Buenos Aires"
+        },
+        {
+          "norma": "Ley de Coparticipación Federal de Recursos Fiscales",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.548; adhesión de Río Negro"
+        },
+        {
+          "norma": "Pacto Federal para el Empleo, la Producción y el Crecimiento",
+          "tipo": "pacto fiscal",
+          "jurisdiccion": "Nación",
+          "nota": "1993; adhesión de Río Negro"
+        },
+        {
+          "norma": "Consenso Fiscal",
+          "tipo": "pacto fiscal",
+          "jurisdiccion": "Nación",
+          "nota": "2017, 2018, 2020 y 2021; ratificado por leyes de Río Negro"
+        },
+        {
+          "norma": "Convenio Multilateral del 18/08/1977",
+          "tipo": "convenio",
+          "jurisdiccion": "Nación",
+          "nota": "Evita la doble imposición en Ingresos Brutos"
+        },
+        {
+          "norma": "Convenio sobre Comunicaciones entre Tribunales de Distinta Jurisdicción Territorial",
+          "tipo": "convenio",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 22.172; adherida por Río Negro"
+        },
+        {
+          "norma": "Convenio de Extradición Interprovincial",
+          "tipo": "convenio",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 20.711"
+        },
+        {
+          "norma": "Convenio Policial Argentino",
+          "tipo": "convenio",
+          "jurisdiccion": "Nación",
+          "nota": "Cooperación policial interprovincial"
+        }
+      ]
+    },
+    {
+      "id": "codigos-de-fondo",
+      "nombre": "Códigos de fondo",
+      "archivo": "04-codigos-de-fondo.md",
+      "normas": [
+        {
+          "norma": "Código Civil y Comercial de la Nación",
+          "tipo": "código",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 26.994; unificó el Código Civil y el Código de Comercio en 2015"
+        },
+        {
+          "norma": "Código Penal de la Nación Argentina",
+          "tipo": "código",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 11.179 y leyes modificatorias"
+        },
+        {
+          "norma": "Código de Minería de la Nación",
+          "tipo": "código",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 1.919; texto ordenado por Decreto 456/97"
+        },
+        {
+          "norma": "Código Aeronáutico de la Nación",
+          "tipo": "código",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 17.285"
+        },
+        {
+          "norma": "Código Electoral Nacional",
+          "tipo": "código",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 19.945"
+        },
+        {
+          "norma": "Código Aduanero",
+          "tipo": "código",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 22.415"
+        },
+        {
+          "norma": "Ley de la Navegación",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 20.094; no existe un Código Marítimo con ese nombre"
+        },
+        {
+          "norma": "Ley de Contrato de Trabajo y leyes conexas",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 20.744; el derecho del trabajo no está reunido en un único código"
+        }
+      ]
+    },
+    {
+      "id": "codigos-procesales",
+      "nombre": "Códigos procesales y de forma",
+      "archivo": "05-codigos-procesales.md",
+      "normas": [
+        {
+          "norma": "Código Procesal Civil y Comercial de la Nación",
+          "tipo": "código procesal",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 17.454; T.O. 1981"
+        },
+        {
+          "norma": "Código Procesal Penal Federal",
+          "tipo": "código procesal",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 27.063; implementación progresiva"
+        },
+        {
+          "norma": "Código Procesal Penal de la Nación",
+          "tipo": "código procesal",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.984; Código Levene"
+        },
+        {
+          "norma": "Código Procesal Penal Juvenil",
+          "tipo": "código procesal",
+          "jurisdiccion": "Nación",
+          "nota": "Régimen Penal de la Minoridad; Ley 22.278"
+        },
+        {
+          "norma": "Ley de Procedimiento Laboral Nacional",
+          "tipo": "ley procesal",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 18.345"
+        },
+        {
+          "norma": "Ley Nacional de Procedimientos Administrativos",
+          "tipo": "ley procesal",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 19.549"
+        },
+        {
+          "norma": "Código Procesal Civil y Comercial de la Provincia de Río Negro",
+          "tipo": "código procesal",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley P N° 4142"
+        },
+        {
+          "norma": "Código Procesal Penal de la Provincia de Río Negro",
+          "tipo": "código procesal",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley P N° 5020; sistema acusatorio adversarial con juicio por jurados"
+        },
+        {
+          "norma": "Código Procesal de Familia de la Provincia de Río Negro",
+          "tipo": "código procesal",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley P N° 5396"
+        },
+        {
+          "norma": "Código Procesal Administrativo de la Provincia de Río Negro",
+          "tipo": "código procesal",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley A N° 5106"
+        },
+        {
+          "norma": "Código Procesal Constitucional de la Provincia de Río Negro",
+          "tipo": "código procesal",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley P N° 2921"
+        },
+        {
+          "norma": "Ley de Procedimiento Laboral de Río Negro",
+          "tipo": "ley procesal",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley P N° 1504 y Ley P N° 5631"
+        },
+        {
+          "norma": "Código Fiscal de la Provincia de Río Negro",
+          "tipo": "código",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley I N° 2686"
+        },
+        {
+          "norma": "Código Electoral y de Partidos Políticos de Río Negro",
+          "tipo": "código",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley O N° 2431"
+        },
+        {
+          "norma": "Código de Faltas / Contravencional de Río Negro",
+          "tipo": "código",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley S N° 5592"
+        },
+        {
+          "norma": "Código de Aguas de la Provincia de Río Negro",
+          "tipo": "código",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley Q N° 2952"
+        },
+        {
+          "norma": "Ley de Procedimiento Minero de Río Negro",
+          "tipo": "ley procesal",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley Q N° 2501"
+        }
+      ]
+    },
+    {
+      "id": "leyes-especiales-nacionales",
+      "nombre": "Leyes especiales nacionales",
+      "archivo": "06-leyes-especiales-nacionales.md",
+      "normas": [
+        {
+          "norma": "Ley General de Sociedades",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 19.550"
+        },
+        {
+          "norma": "Ley de Concursos y Quiebras",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.522"
+        },
+        {
+          "norma": "Ley de Defensa del Consumidor",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.240"
+        },
+        {
+          "norma": "Ley de Seguros",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 17.418"
+        },
+        {
+          "norma": "Ley de Cheques",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.452"
+        },
+        {
+          "norma": "Decreto-Ley de Letra de Cambio y Pagaré",
+          "tipo": "decreto-ley",
+          "jurisdiccion": "Nación",
+          "nota": "Decreto-Ley 5965/63"
+        },
+        {
+          "norma": "Ley de Propiedad Intelectual",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 11.723"
+        },
+        {
+          "norma": "Ley de Marcas",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 22.362"
+        },
+        {
+          "norma": "Ley de Defensa de la Competencia",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 27.442"
+        },
+        {
+          "norma": "Ley de Protección de Datos Personales – Habeas Data",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 25.326"
+        },
+        {
+          "norma": "Ley de Estupefacientes",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.737"
+        },
+        {
+          "norma": "Régimen Penal Tributario",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 27.430, Título IX"
+        },
+        {
+          "norma": "Ley de Prevención y Sanción de la Trata de Personas",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 26.364"
+        },
+        {
+          "norma": "Ley de Lavado de Activos",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 25.246"
+        },
+        {
+          "norma": "Ley de Responsabilidad Penal Empresaria",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 27.401"
+        },
+        {
+          "norma": "Ley de Ejecución de la Pena Privativa de la Libertad",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.660"
+        },
+        {
+          "norma": "Ley de Protección Integral a las Mujeres",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 26.485"
+        },
+        {
+          "norma": "Ley General del Ambiente",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 25.675"
+        },
+        {
+          "norma": "Ley de Presupuestos Mínimos de Protección de Glaciares",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 26.639"
+        },
+        {
+          "norma": "Ley de Bosques Nativos",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 26.331"
+        },
+        {
+          "norma": "Régimen Federal de Pesca",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.922"
+        },
+        {
+          "norma": "Ley de Espacios Marítimos",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.968"
+        },
+        {
+          "norma": "Ley de Inversiones Mineras",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.196"
+        },
+        {
+          "norma": "Ley Federal de Hidrocarburos",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 17.319 y Ley 27.007"
+        },
+        {
+          "norma": "Ley de Régimen de Incentivo para Grandes Inversiones – RIGI",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 27.742"
+        },
+        {
+          "norma": "Ley de Riesgos del Trabajo",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.557"
+        },
+        {
+          "norma": "Ley de Asociaciones Sindicales",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 23.551"
+        },
+        {
+          "norma": "Sistema Integrado Previsional Argentino – SIPA",
+          "tipo": "ley",
+          "jurisdiccion": "Nación",
+          "nota": "Ley 24.241"
+        }
+      ]
+    },
+    {
+      "id": "leyes-especiales-rio-negro",
+      "nombre": "Leyes especiales de Río Negro",
+      "archivo": "07-leyes-especiales-rio-negro.md",
+      "normas": [
+        {
+          "norma": "Ley Orgánica del Poder Judicial de Río Negro",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley K N° 5190 y Ley K N° 5731"
+        },
+        {
+          "norma": "Ley Orgánica del Ministerio Público",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley K N° 4199"
+        },
+        {
+          "norma": "Ley de Procedimiento Administrativo de Río Negro",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley A N° 2938"
+        },
+        {
+          "norma": "Ley de Ética e Idoneidad en la Función Pública",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley L N° 3550"
+        },
+        {
+          "norma": "Ley de Acceso a la Información Pública",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley B N° 1829"
+        },
+        {
+          "norma": "Ley General de Ambiente de Río Negro",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley M N° 3266; Evaluación de Impacto Ambiental"
+        },
+        {
+          "norma": "Ley de Tierras Fiscales de Río Negro",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley Q N° 279"
+        },
+        {
+          "norma": "Ley de Pesca Marítima",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley Q N° 1960"
+        },
+        {
+          "norma": "Ley de Pesca Continental",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley Q N° 1254"
+        },
+        {
+          "norma": "Ley de Hidrocarburos de la Provincia de Río Negro",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley Q N° 4818"
+        },
+        {
+          "norma": "Ley de Áreas Naturales Protegidas",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley M N° 2669"
+        },
+        {
+          "norma": "Ley de Protección Integral de los Derechos de los Pueblos Indígenas",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley D N° 2287"
+        },
+        {
+          "norma": "Ley de Protección Integral contra la Violencia en el Ámbito de las Relaciones Familiares",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley D N° 3040"
+        },
+        {
+          "norma": "Ley de Protección Integral de los Derechos de las Niñas, Niños y Adolescentes",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley D N° 4109"
+        },
+        {
+          "norma": "Ley de Defensa del Consumidor de Río Negro",
+          "tipo": "ley",
+          "jurisdiccion": "Río Negro",
+          "nota": "Ley D N° 2817"
+        }
+      ]
+    }
+  ]
+}

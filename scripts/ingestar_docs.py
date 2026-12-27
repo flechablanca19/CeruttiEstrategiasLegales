@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-Script de ingesta multimodal: procesa archivos de biblioteca/, markdown/ (PDFs
-convertidos) y expedientes/, genera embeddings locales con Ollama y los guarda en SQLite.
+Script de ingesta multimodal (DESACTIVADO): procesaba archivos de biblioteca/,
+markdown/ y expedientes/, generaba embeddings locales con Ollama y los guardaba
+en SQLite.
 
-Requisitos:
-  - Python 3.9+ (solo biblioteca estándar para la base; PyMuPDF opcional para PDF)
-  - Ollama accesible en OLLAMA_BASE_URL (por defecto http://localhost:9143)
-    con el modelo LOCAL_EMBEDDING_MODEL (por defecto nomic-embed-text)
+Estado actual: CEL V1 usa solo OpenRouter y FreeLLMAPI (sin LLM locales), por lo
+que no hay proveedor de embeddings para regenerar el índice. El código se conserva
+para una futura adaptación a un proveedor externo de embeddings.
 
 Uso:
-  python3 scripts/ingestar_docs.py
+  python3 scripts/ingestar_docs.py   # informa que la ingesta está desactivada
 """
 
 import base64
@@ -246,4 +246,10 @@ def proceso_archivos():
 
 if __name__ == "__main__":
     cargar_env()
-    sys.exit(proceso_archivos())
+    print(
+        "ℹ️  Ingesta RAG SQLite desactivada: Ollama fue eliminado y no hay "
+        "proveedor de embeddings configurado.\n"
+        "   El índice existente en basededatos/documentos.db se conserva; "
+        "adaptar este script si se agrega un proveedor de embeddings."
+    )
+    sys.exit(0)

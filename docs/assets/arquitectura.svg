@@ -26,7 +26,7 @@
 
   <rect width="1200" height="780" fill="url(#bg)"/>
   <text x="40" y="48" font-size="26" font-weight="800" fill="#f1f5f9">CEL V1 · Arquitectura de servicios</text>
-  <text x="40" y="74" font-size="13" fill="#94a3b8">Docker Compose · Puertos 9000+ · Authelia 2FA · RAG local</text>
+  <text x="40" y="74" font-size="13" fill="#94a3b8">Docker Compose · Puertos 9000+ · Authelia 2FA · OpenRouter + FreeLLMAPI</text>
 
   <!-- Browser -->
   <rect class="box" x="40" y="120" width="200" height="110" fill="#334155"/>
@@ -55,15 +55,15 @@
   <text class="title" x="674" y="150">openwebui</text>
   <text class="sub" x="674" y="172">Interfaz web de IA</text>
   <text class="port" x="674" y="194">9300 → 8080</text>
-  <text class="sub" x="674" y="214">volumen openwebui_data:/data</text>
+  <text class="sub" x="674" y="214">volumen openwebui_data:/app/backend/data</text>
 
-  <!-- Ollama -->
+  <!-- FreeLLMAPI -->
   <rect class="box" x="650" y="310" width="230" height="130" fill="#b45309"/>
-  <text class="title" x="674" y="340">ollama</text>
-  <text class="sub" x="674" y="362">LLM local + embeddings</text>
-  <text class="port" x="674" y="384">9143 → 11434</text>
-  <text class="sub" x="674" y="404">nomic-embed-text · llava</text>
-  <text class="sub" x="674" y="424">volumen ollama_models</text>
+  <text class="title" x="674" y="340">freellmapi</text>
+  <text class="sub" x="674" y="362">Agregador gratuito OpenAI-compatible</text>
+  <text class="port" x="674" y="384">127.0.0.1:3001 → 3001</text>
+  <text class="sub" x="674" y="404">auto · catálogo gratuito</text>
+  <text class="sub" x="674" y="424">./freellmapi/data</text>
 
   <!-- OpenRouter -->
   <rect class="box" x="950" y="120" width="200" height="120" fill="#475569"/>
@@ -120,11 +120,11 @@
   <text class="label" x="886" y="150">API</text>
 
   <line class="edge" x1="765" y1="240" x2="765" y2="306"/>
-  <text class="label" x="775" y="276">OLLAMA_BASE_URL</text>
+  <text class="label" x="775" y="276">FREELMAPI_BASE_URL</text>
 
   <line class="edge" x1="765" y1="440" x2="765" y2="496" stroke-dasharray="6 5"/>
   <line class="edge" x1="300" y1="600" x2="646" y2="400" stroke-dasharray="6 5"/>
-  <text class="label" x="470" y="470">POST /api/embed</text>
+  <text class="label" x="470" y="470">RAG SQLite (sin ingesta local)</text>
 
   <line class="edge" x1="700" y1="441" x2="740" y2="496" stroke-dasharray="6 5"/>
 </svg>

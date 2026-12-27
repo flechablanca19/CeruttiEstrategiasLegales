@@ -33,25 +33,21 @@ local en `.markitdown-deps/` (ignorada por Git) la primera vez que se ejecuta.
 - Los `.md` generados en `markdown/` se incorporan a la base RAG cuando se ejecuta
   `scripts/ingestar_docs.py` (ver siguiente sección).
 
-## Ingesta de documentos (RAG)
+## Ingesta de documentos (RAG) — desactivada
 
-1. Copiar archivos a `biblioteca/` (corpus general), `markdown/` (PDFs convertidos)
-   o `expedientes/` (casos).
-   Formatos soportados: `.txt`, `.md`, `.csv`, `.pdf` (requiere `pymupdf`),
-   `.png`, `.jpg`, `.jpeg`, `.webp` (descripción vía `llava`).
-2. Asegurarse de que Ollama esté activo y con el modelo de embeddings descargado.
-3. Ejecutar:
+Los LLM locales (Ollama) fueron eliminados; los proveedores activos son solo
+**OpenRouter** y **FreeLLMAPI**. El índice SQLite existente en
+`basededatos/documentos.db` (embeddings float32 de 768 dimensiones) se conserva
+para consultas sobre el corpus ya indexado, pero **no se puede regenerar** sin un
+proveedor de embeddings. `scripts/ingestar_docs.py` queda desactivado con un
+mensaje explícito.
 
-```bash
-python3 scripts/ingestar_docs.py
-```
-
-- La base está en `basededatos/documentos.db`.
-- Se evitan duplicados por `(relative_path, file_hash)`.
-- Cada documento guarda texto, embedding float32 (768 dimensiones con
-  `nomic-embed-text`) y metadatos.
-- El script recorre subcarpetas e ignora archivos ocultos.
-- Si Ollama no está disponible, informa el error y continúa con el resto.
+- El RAG de archivos dentro de OpenWebUI sigue usando su embedding interno
+  (`sentence-transformers`, sin Ollama).
+- Formatos del corpus: `.txt`, `.md`, `.csv`, `.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`.
+- Duplicados históricos: por `(relative_path, file_hash)`.
+- Si en el futuro se configura un proveedor de embeddings, adaptar
+  `scripts/ingestar_docs.py` al endpoint correspondiente.
 
 ## Backups
 
@@ -112,7 +108,7 @@ docker compose ps
 docker compose logs -f --tail=100 openwebui
 docker compose logs -f --tail=100 authelia
 docker compose logs -f --tail=100 nginx-proxy
-docker compose logs -f --tail=100 ollama
+docker compose logs -f --tail=100 freellmapi
 tail -f scripts/setup_all.log
 tail -f scripts/backup.log
 ```
@@ -126,7 +122,8 @@ Puntos de control:
 
 - `curl http://127.0.0.1:9080/health`
 - `curl http://127.0.0.1:9091/api/health`
-- `curl http://localhost:9143/api/tags`
+- `curl http://127.0.0.1:3001/api/ping`
+- `curl http://127.0.0.1:3001/v1/models` (requiere `Authorization: Bearer <clave unificada>`)
 
 ## Solución de problemas de login
 
@@ -138,12 +135,49 @@ Puntos de control:
 | TOTP rechazado | Reloj desincronizado | Verificar hora del host/contenedor (`TZ`) y código de 6 dígitos |
 | Redirección final a `https://127.0.0.1:9080` | `sub_filter` de Nginx no reescribió el JSON de Authelia | Revisar `proxy_set_header Accept-Encoding ""` y `sub_filter` en el portal `8080` |
 
+## Proveedores de modelos (OpenRouter + FreeLLMAPI)
+
+No hay LLM locales instalados. OpenWebUI usa dos conexiones OpenAI-compatibles:
+
+| Proveedor | URL base | Uso |
+|---|---|---|
+| **OpenRouter** | `https://openrouter.ai/api/v1` | Remoto. Modelo por defecto `moonshotai/kimi-k3.2-flash`; catálogo de pago/gratuito con tools y visión. |
+| **FreeLLMAPI** | `http://freellmapi:3001/v1` (host `127.0.0.1:3001`) | Agregador gratuito. Modelo `auto` enruta al proveedor disponible; catálogo amplio en `/v1/models`. |
+
+- `docker-compose.yml` define `OPENAI_API_BASE_URLS` y `OPENAI_API_KEYS` con ambos
+  proveedores y fija `ENABLE_OLLAMA_API=false`.
+- OpenWebUI persiste la configuración en la tabla `config` de `webui.db`
+  (`openai.api_base_urls`, `openai.api_keys`, `ollama.enable=false`). Si se pierde
+  el volumen `openwebui_data`, las variables del compose recrean ambos proveedores.
+- FreeLLMAPI vive en `./freellmapi/` (ignorado por Git): `.env` con
+  `ENCRYPTION_KEY`, `freellmapi.config.json` y `data/freeapi.db`. Su clave unificada
+  se expone como `FREELMAPI_API_KEY` en `.env`.
+
+Verificar conexiones:
+
+```bash
+docker compose ps
+curl http://127.0.0.1:9080/health
+curl http://127.0.0.1:3001/api/ping
+docker compose logs --tail=50 openwebui freellmapi
+```
+
+Prueba rápida de FreeLLMAPI (sin imprimir la clave):
+
+```bash
+set -a; . ./.env; set +a
+curl -s -m 90 http://127.0.0.1:3001/v1/chat/completions \
+  -H "Authorization: Bearer $FREELMAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"auto","messages":[{"role":"user","content":"Responde solo OK."}]}'
+```
+
 ## Mantenimiento habitual
 
 | Tarea | Frecuencia | Comando |
 |---|---|---|
 | Backups | Diario (cron) | `scripts/backup_db.sh` |
-| Ingesta de nuevos documentos | Según necesidad | `python3 scripts/ingestar_docs.py` |
+| Ingesta de nuevos documentos | Desactivada sin proveedor de embeddings | `python3 scripts/ingestar_docs.py` (informa error) |
 | Revisar logs | Semanal | `docker compose logs --tail=200` |
 | Actualizar submódulo | Mensual/revisado | `git submodule update --remote` |
 | Renovar certificado (solo si se activa TLS) | Anual | `rm ssl/*.pem && ./scripts/generate_ssl.sh` |

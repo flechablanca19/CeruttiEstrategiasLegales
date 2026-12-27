@@ -20,11 +20,11 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Recepción y desglose de solicitudes entrantes
 - Asignación de tareas a agentes especializados
 - Validación de salidas antes de la presentación final
-- Monitoreo de salud de los servicios (OpenWebUI, Ollama, OpenRouter)
+- Monitoreo de salud de los servicios (OpenWebUI, OpenRouter, FreeLLMAPI)
 - Gestión de backups y mantenimiento del sistema
 - Punto único de fallo controlado para la toma de decisiones críticas
 
-**Modelo recomendado**: OpenRouter `moonshotai/kimi-k3.2-flash` (flagship) o `phi3:mini` local para tareas ligeras
+**Modelo recomendado**: OpenRouter `moonshotai/kimi-k3.2-flash` (flagship) o FreeLLMAPI (`auto` o modelo gratuito concreto)
 
 ### 2. Agente de Investigación
 **Rol**: Búsqueda y análisis de información en la biblioteca y fuentes externas.
@@ -35,7 +35,7 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Análisis de expedientes y casos en `expedientes/`
 - Reportes de hallazgos
 
-**Modelo recomendado**: Modelo free de OpenRouter (con fallback: `moonshotai/kimi-k3.2-flash`); `nomic-embed-text` local para embeddings 768 dim
+**Modelo recomendado**: OpenRouter (con fallback: `moonshotai/kimi-k3.2-flash`) o FreeLLMAPI (`auto`). RAG SQLite existente en `basededatos/documentos.db` (768 dim; reingesta desactivada sin proveedor de embeddings)
 
 ### 3. Agente de Documentación
 **Rol**: Generación y mantenimiento de documentación técnica.
@@ -46,7 +46,7 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Generar resúmenes ejecutivos
 - Mantener `AGENTS.md` y `README.md` actualizados
 
-**Modelo recomendado**: OpenRouter modelo ligero (`moonshotai/kimi-k3.2-flash`) para coherencia; `phi3:mini` local para consistencia en generación interna
+**Modelo recomendado**: OpenRouter modelo ligero (`moonshotai/kimi-k3.2-flash`) para coherencia; FreeLLMAPI como alternativa gratuita
 
 ### 4. Agente de Análisis de Expedientes
 **Rol**: Procesamiento y análisis de casos en `expedientes/`.
@@ -57,7 +57,7 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Generación de informes de análisis
 - Seguimiento de estado de casos
 
-**Modelo recomendado**: OpenRouter modelo multimodal (`llava`) para imágenes; `phi3:mini` local para análisis de texto en CPU (16GB RAM, 8 núcleos)
+**Modelo recomendado**: OpenRouter multimodal (visión) para imágenes; OpenRouter o FreeLLMAPI para análisis de texto
 
 ### 5. Agente de Soporte Técnico
 **Rol**: Asistencia en tiempo real y resolución de incidencias.
@@ -68,7 +68,18 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - Guía de recuperación de desastres
 - Asistencia a usuarios del entorno
 
-**Modelo recomendado**: OpenRouter modelo de conversación rápido (`moonshotai/kimi-k3.2-flash`) o `phi3:mini` local para respuestas rápidas
+**Modelo recomendado**: OpenRouter `moonshotai/kimi-k3.2-flash` o FreeLLMAPI (`auto`) para respuestas rápidas
+
+### 6. Agente Perito Informático Forense
+**Rol**: Análisis técnico, trazabilidad e informe pericial de evidencia digital.
+**Perfil**: [`agents/profiles/agente_perito_forense.md`](agents/profiles/agente_perito_forense.md)
+**Responsabilidades**:
+- Identificación y aseguramiento de la escena digital
+- Cadena de custodia digital y verificación de hashes
+- Adquisición, preservación, análisis y reproducción de evidencia
+- Redacción del dictamen pericial y armado del legajo técnico
+
+**Modelo recomendado**: OpenRouter `moonshotai/kimi-k3.2-flash` (tools); FreeLLMAPI (`auto` o modelo con tools); visión vía modelo multimodal de OpenRouter
 
 ## Jerarquía de Flujo
 1. Entrada de solicitud → Administrador Principal
@@ -81,7 +92,7 @@ Los perfiles propios del proyecto viven en [`agents/profiles/`](agents/profiles/
 - `./scripts/setup_all.sh` - Inicializar/reequilibrar todos los agentes y servicios
 - `./scripts/backup_db.sh` - Trigger backup (administrador only)
 - `./scripts/convertir_pdf_a_md.sh` - Convierte `pdf/` a `markdown/` (modo manual; `--watch` para automático)
-- `python3 scripts/ingestar_docs.py` - Ingesta de biblioteca/, markdown/ y expedientes/
+- `python3 scripts/ingestar_docs.py` - RAG SQLite (desactivado: requiere proveedor de embeddings)
 - `./scripts/generate_ssl.sh` - Generar certificado autofirmado (opcional, solo si se activa TLS)
 - `docker compose ps` - Ver estado de los servicios
 - `git status --short` - Verificar estado actual de los ficheros

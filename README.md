@@ -3,7 +3,8 @@
 ![Arquitectura CEL V1](docs/assets/arquitectura.svg)
 
 **CEL V1** es un entorno reproducible basado en Docker para ejecutar una interfaz de IA
-(OpenWebUI) con modelos locales (Ollama) y remotos (OpenRouter), protegida con 2FA (Authelia)
+(OpenWebUI) con proveedores remotos **OpenRouter** y **FreeLLMAPI** (sin modelos locales),
+protegida con 2FA (Authelia)
 bajo una arquitectura de agentes coordinada por un **Administrador Principal**.
 
 ## 🎯 Filosofía "HTTP Local, Sin HTTPS"
@@ -13,7 +14,7 @@ Este entorno está diseñado para funcionar **100% en HTTP local**, sin certific
 - **Acceso**: `http://127.0.0.1:9080` (OpenWebUI) y `http://127.0.0.1:9091` (Authelia)
 - **Sin TLS**: Todo el tráfico viaja en claro en localhost; solo para uso en máquina local
 - **2FA/TOTP**: Login con usuario `soporte`/`soporte` + código de 6 dígitos
-- **Modelos**: `nomic-embed-text` (embeddings) + modelos locales via Ollama
+- **Modelos**: OpenRouter (`moonshotai/kimi-k3.2-flash` por defecto) + FreeLLMAPI (`auto` y catálogo gratuito)
 
 ## 📋 Índice de Documentación
 
@@ -30,7 +31,7 @@ Este entorno está diseñado para funcionar **100% en HTTP local**, sin certific
 | Servicio | Imagen | Puerto host → contenedor | URL |
 |---|---|---|---|
 | `openwebui` | `ghcr.io/open-webui/open-webui:main` | `127.0.0.1:9300 → 8080` (solo localhost) | `http://127.0.0.1:9080` (vía Nginx) |
-| `ollama` | `ollama/ollama:latest` | `127.0.0.1:9143 → 11434` (solo localhost) | `http://127.0.0.1:9143` |
+| `freellmapi` | `ghcr.io/tashfeenahmed/freellmapi:latest` | `127.0.0.1:3001 → 3001` (solo localhost) | `http://127.0.0.1:3001` |
 | `authelia` | `authelia/authelia:latest` | interno `9091`; portal vía Nginx `127.0.0.1:9091 → 8080` | `http://127.0.0.1:9091` |
 | `nginx-proxy` | `nginx:alpine` | `127.0.0.1:9080→80` (OpenWebUI), `127.0.0.1:9091→8080` (Authelia) | — |
 
@@ -62,7 +63,7 @@ CELV1/
 ├── .gitignore           # Patrones de ignorado
 ├── AGENTS.md            # Reglas y jerarquía de agentes
 ├── Dockerfile           # (opcional)
-├── docker-compose.yml   # OpenWebUI + Ollama + Authelia + Nginx
+├── docker-compose.yml   # OpenWebUI + FreeLLMAPI + Authelia + Nginx
 ├── .gitmodules          # Submódulos (agency-agents, markitdown)
 ├── AGENTS.md            # Jerarquía de agentes
 ├── README.md            # Esta portada
@@ -71,7 +72,7 @@ CELV1/
 ├── scripts/           # Scripts de instalación y mantenimiento
 │   ├── setup_all.sh     # Instalación idempotente
 │   ├── backup_db.sh     # Backup SQLite comprimido
-│   ├── ingestar_docs.py # Ingesta multimodal + embeddings
+│   ├── ingestar_docs.py # RAG SQLite (desactivado sin proveedor de embeddings)
 │   ├── convertir_pdf_a_md.sh  # PDF → Markdown
 │   └── generate_ssl.sh  # Certificado autofirmado opcional (TLS)
 ├── ssl/               # Certificados TLS opcionales (ignorados por Git)
@@ -99,7 +100,8 @@ CELV1/
 │   ├── agente_investigacion.md
 │   ├── agente_documentacion.md
 │   ├── agente_expedientes.md
-│   └── agente_soporte.md
+│   ├── agente_soporte.md
+│   └── agente_perito_forense.md
 ├── agency-agents/       # Submódulo: biblioteca de especialistas externos
 ├── markitdown/          # Submódulo: conversor PDF → Markdown
 ├── docs/              # Documentación extendida
@@ -125,16 +127,20 @@ CELV1/
 3. **Documentación** — mantiene `docs/` y `AGENTS.md`
 4. **Análisis de Expedientes** — procesa `expedientes/`
 5. **Soporte Técnico** — salud de servicios, logs y recuperación
+6. **Perito Informático Forense** — análisis técnico, trazabilidad y pericia de evidencia digital
 
-### Modelos Recomendados (OpenRouter)
+### Modelos Recomendados
 
 | Agente | Modelo | Propósito |
 |---|---|---|
-| Administrador Principal | `moonshotai/kimi-k3.2-flash` | Razonamiento complejo |
-| Investigación | `nomic-embed-text` + fallback | Búsqueda semántica en SQLite |
-| Documentación | `phi3:mini` (local) | Redacción y formateo |
-| Análisis de Expedientes | `llama3.2:3b` (local) | Procesamiento de texto |
-| Soporte Técnico | `phi3:mini` (local) | Monitoreo y recuperación |
+| Administrador Principal | `moonshotai/kimi-k3.2-flash` (OpenRouter) / FreeLLMAPI | Razonamiento complejo |
+| Investigación | OpenRouter / FreeLLMAPI + RAG SQLite existente | Búsqueda semántica en SQLite (768 dim) |
+| Documentación | OpenRouter / FreeLLMAPI | Redacción y formateo |
+| Análisis de Expedientes | OpenRouter (texto/visión) / FreeLLMAPI | Procesamiento de texto e imágenes |
+| Soporte Técnico | OpenRouter / FreeLLMAPI | Monitoreo y recuperación |
+| Perito Informático Forense | `moonshotai/kimi-k3.2-flash` (OpenRouter, tools) / FreeLLMAPI | Evidencia digital y dictamen pericial |
+
+> **Nota sobre tools:** sin modelos locales, todo el *tool calling* se resuelve con OpenRouter o FreeLLMAPI. Para el RAG SQLite existente no hay reingesta local mientras no se configure un proveedor de embeddings.
 
 ### Comandos de Control
 
@@ -142,7 +148,7 @@ CELV1/
 |---|---|
 | Ver estado de archivos | `git status --short` |
 | Ver estado de servicios | `docker compose ps` |
-| Ingesta de conocimiento | `python3 scripts/ingestar_docs.py` |
+| Ingesta de conocimiento (RAG) | `python3 scripts/ingestar_docs.py` (desactivada sin proveedor de embeddings) |
 | Backup manual | `./scripts/backup_db.sh` |
 | Conversión PDF → MD | `./scripts/convertir_pdf_a_md.sh` |
 | Instalación completa | `./scripts/setup_all.sh` |
@@ -153,7 +159,7 @@ CELV1/
 
 El archivo `docker-compose.yml` levanta 4 servicios en una red bridge `celv1_net`:
 
-1. **ollama** — motor de modelos locales (API en `127.0.0.1:9143`)
+1. **freellmapi** — agregador de modelos gratuitos OpenAI-compatible (API en `127.0.0.1:3001`)
 2. **openwebui** — interfaz web de IA (protegida por Authelia, `127.0.0.1:9300`)
 3. **authelia** — capa de autenticación 2FA TOTP (portal en `127.0.0.1:9091`)
 4. **nginx-proxy** — proxy inverso HTTP local (puertos `127.0.0.1:9080` y `9091`)
@@ -161,7 +167,7 @@ El archivo `docker-compose.yml` levanta 4 servicios en una red bridge `celv1_net
 ### Red y Volúmenes
 
 - **Red**: `celv1_net` (bridge Docker)
-- **Volúmenes**: `ollama_models` (persistencia de modelos), `openwebui_data` (persistencia de OpenWebUI)
+- **Volúmenes**: `openwebui_data` (persistencia de OpenWebUI en `/app/backend/data`), `./freellmapi/data` (base y configuración local de FreeLLMAPI, ignorada por Git)
 - **Bind mounts**: `./nginx/default.conf`, `./authelia/config` (solo HTTP, sin TLS)
 
 ## 🔐 Seguridad
@@ -170,6 +176,7 @@ El archivo `docker-compose.yml` levanta 4 servicios en una red bridge `celv1_net
 
 - **Usuario Authelia**: `soporte` / `soporte` **(CAMBIAR antes de producción)**
 - **OpenRouter API Key**: configurar en `.env` (se usa `moonshotai/kimi-k3.2-flash`)
+- **FreeLLMAPI API Key**: `FREELMAPI_API_KEY` en `.env` (clave unificada del panel local)
 - **Contraseña SQLite**: sin protección adicional (archivo en `basededatos/`)
 
 ### Checklist antes de Producción
@@ -196,7 +203,7 @@ git submodule update --init --recursive
 # 2. Configurar entorno
 cp .env.example .env
 chmod 600 .env
-# EDITAR: OPENROUTER_API_KEY, DEFAULT_OPENROUTER_MODEL, TIMEZONE
+# EDITAR: OPENROUTER_API_KEY, FREELMAPI_API_KEY, DEFAULT_OPENROUTER_MODEL, TIMEZONE
 
 # 3. Levantar servicios
 ./scripts/setup_all.sh
@@ -233,17 +240,17 @@ SOFTWARE.
 
 ## 🔄 Actualización y Mantenimiento
 
-### Actualizar modelos Ollama
+### Proveedores de modelos
+
+- **OpenRouter**: catálogo remoto; modelo por defecto `moonshotai/kimi-k3.2-flash`.
+- **FreeLLMAPI**: agregador gratuito en `http://freellmapi:3001/v1` (host `127.0.0.1:3001`),
+  modelo `auto` para enrutado automático. Configuración y base en `./freellmapi/` (ignorado por Git).
+
+### Actualizar documentación RAG
 
 ```bash
-docker exec ollama ollama pull phi3:mini    # nuevo modelo
-docker exec ollama ollama pull nomic-embed-text  # embeddings
-```
-
-### Actualizar documentación
-
-```bash
-python3 scripts/ingestar_docs.py  # actualiza base SQLite
+# Desactivado: requiere proveedor de embeddings (Ollama fue eliminado)
+python3 scripts/ingestar_docs.py
 ```
 
 ### Backup y Restore
@@ -263,5 +270,5 @@ cp /tmp/restore/documentos.db basededatos/documentos.db
 docker compose logs -f --tail=100 openwebui
 docker compose logs -f --tail=100 authelia
 docker compose logs -f --tail=100 nginx-proxy
-docker compose logs -f --tail=100 ollama
+docker compose logs -f --tail=100 freellmapi
 ```

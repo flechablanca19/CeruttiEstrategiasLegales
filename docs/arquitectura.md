@@ -32,21 +32,28 @@
 
 - Interfaz web principal, protegida por Nginx/Authelia en `http://127.0.0.1:9080`.
 - Puerto directo `127.0.0.1:9300` solo para depuración local en el host.
-- Se conecta a Ollama por la red interna (`http://ollama:11434`).
-- Usa OpenRouter como backend compatible con OpenAI (`OPENAI_API_BASE_URL`,
-  `OPENAI_API_KEY` desde `.env`).
+- Se conecta a **OpenRouter** (`https://openrouter.ai/api/v1`) y **FreeLLMAPI**
+  (`http://freellmapi:3001/v1`) por la red interna, ambos compatibles con OpenAI.
+  Sin Ollama ni modelos locales (`ENABLE_OLLAMA_API=false`).
+- Las conexiones y claves se configuran en `OPENAI_API_BASE_URLS`/`OPENAI_API_KEYS`
+  (desde `.env`) y quedan persistidas en `openai.api_base_urls`/`openai.api_keys`
+  de `webui.db`.
 - **Login delegado**: `ENABLE_LOGIN_FORM=false` y headers confiables
   (`WEBUI_AUTH_TRUSTED_EMAIL_HEADER=Remote-Email`,
   `WEBUI_AUTH_TRUSTED_NAME_HEADER=Remote-Name`,
   `WEBUI_AUTH_TRUSTED_GROUPS_HEADER=Remote-Groups`). El usuario autenticado en Authelia
   entra directo a OpenWebUI sin segundo formulario.
-- Persistencia en el volumen Docker `openwebui_data`.
+- Persistencia en el volumen Docker `openwebui_data` montado en `/app/backend/data`.
 
-### `ollama`
+### `freellmapi`
 
-- Motor de modelos locales. Publicado solo en localhost: `127.0.0.1:9143 → 11434`.
-- Modelos esperados: `nomic-embed-text` (embeddings) y `llava` (visión).
-- Persistencia en el volumen Docker `ollama_models`.
+- Agregador de modelos gratuitos compatible con OpenAI. Publicado solo en localhost:
+  `127.0.0.1:3001 → 3001`; OpenWebUI lo consume por `http://freellmapi:3001/v1`.
+- Configuración en `./freellmapi/.env` y `./freellmapi/freellmapi.config.json`; base
+  SQLite en `./freellmapi/data/freeapi.db`. Todo `./freellmapi/` está ignorado por Git
+  porque contiene claves cifradas y la clave unificada.
+- Modelos principales: `auto` (enrutado automático) y el catálogo gratuito expuesto
+  en `/v1/models`.
 
 ## Flujo de login
 
@@ -70,7 +77,8 @@ Navegador → http://127.0.0.1:9080 (Nginx)
 ## Red y volúmenes
 
 - Red bridge: `celv1_net`.
-- Volúmenes Docker: `ollama_models`, `openwebui_data`.
+- Volúmenes Docker: `openwebui_data`.
+- Directorio local ignorado: `./freellmapi/` (datos, config y secretos de FreeLLMAPI).
 - Bind mounts: `./nginx/default.conf`, `./authelia/config` (`./ssl` solo si se activa TLS).
 
 ## Logging
@@ -87,13 +95,13 @@ pdf/ ──scripts/convertir_pdf_a_md.sh (MarkItDown)──▶ markdown/
 biblioteca/ + markdown/ + expedientes/
         │
         ▼
-scripts/ingestar_docs.py ──POST /api/embed──▶ ollama (nomic-embed-text)
-        │                                      └─ llava (descripción de imágenes)
-        ▼
-basededatos/documentos.db (SQLite: texto + embedding float32)
+scripts/ingestar_docs.py (DESACTIVADO: sin proveedor de embeddings local)
         │
         ▼
-Agentes de investigación / expedientes (consulta semántica)
+basededatos/documentos.db (índice SQLite existente: texto + embedding float32 768 dim)
+        │
+        ▼
+Agentes de investigación / expedientes (consulta sobre índice existente)
 ```
 
 ## Respaldos
