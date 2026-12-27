@@ -30,7 +30,7 @@ Este entorno está diseñado para funcionar **100% en HTTP local**, sin certific
 
 | Servicio | Imagen | Puerto host → contenedor | URL |
 |---|---|---|---|
-| `openwebui` | `ghcr.io/open-webui/open-webui:main` | `127.0.0.1:9300 → 8080` (solo localhost) | `http://127.0.0.1:9080` (vía Nginx) |
+| `openwebui` | `ghcr.io/open-webui/open-webui:v0.14.3` | `127.0.0.1:9300 → 8080` (solo localhost) | `http://127.0.0.1:9080` (vía Nginx) |
 | `freellmapi` | `ghcr.io/tashfeenahmed/freellmapi:latest` | `127.0.0.1:3001 → 3001` (solo localhost) | `http://127.0.0.1:3001` |
 | `authelia` | `authelia/authelia:latest` | interno `9091`; portal vía Nginx `127.0.0.1:9091 → 8080` | `http://127.0.0.1:9091` |
 | `nginx-proxy` | `nginx:alpine` | `127.0.0.1:9080→80` (OpenWebUI), `127.0.0.1:9091→8080` (Authelia) | — |

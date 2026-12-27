@@ -42,7 +42,7 @@ services:
 
   # --- OpenWebUI: Interfaz web de IA con autenticación 2FA (Authelia) ---
   openwebui:
-    image: ghcr.io/open-webui/open-webui:main
+    image: ghcr.io/open-webui/open-webui:v0.14.3
     container_name: openwebui
     restart: unless-stopped
     depends_on:
