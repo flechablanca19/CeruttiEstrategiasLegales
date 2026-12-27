@@ -89,9 +89,9 @@ cp /tmp/restore/documentos.db basededatos/documentos.db
 - Acceso normal: **http://127.0.0.1:9080**.
 - Portal de Authelia: **http://127.0.0.1:9091** (HTTP vía Nginx; Authelia escucha interno en `9091`).
 - Usar `127.0.0.1` (no `localhost`) para que coincida la cookie y la política de Authelia.
-- Primer login de desarrollo: usuario `soporte` / contraseña `soporte` + TOTP.
-  Escanear el QR local `authelia/config/totp-soporte.png` (o usar el URI de
-  `authelia/config/totp-soporte.txt`). Ambos están ignorados por Git.
+- Primer login de desarrollo: usuario `agente` / contraseña `agente` + TOTP.
+  Escanear el QR local `authelia/config/totp-agente.png` (o usar el URI de
+  `authelia/config/totp-agente.txt`). Ambos están ignorados por Git.
 - El login es único: Authelia valida usuario + TOTP y Nginx pasa los headers
   `Remote-User`, `Remote-Email`, `Remote-Name`, `Remote-Groups` a OpenWebUI.
 - OpenWebUI tiene `ENABLE_LOGIN_FORM=false`; el puerto directo `127.0.0.1:9300`

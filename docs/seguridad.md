@@ -18,11 +18,11 @@
 
 - Configuración en `authelia/config/configuration.yml` (esquema Authelia v4.38+, TOTP).
 - Usuarios en `authelia/config/users.yml`.
-- Credencial de desarrollo inicial: usuario `soporte` / contraseña `soporte`.
+- Credencial de desarrollo inicial: usuario `agente` / contraseña `agente`.
   **Debe cambiarse antes de cualquier exposición fuera de localhost.**
-- TOTP de desarrollo pre-registrado para `soporte` en `authelia/config/db.sqlite3`;
-  el QR local está en `authelia/config/totp-soporte.png` y el URI en
-  `authelia/config/totp-soporte.txt` (ambos ignorados por Git). No commitearlos y
+- TOTP de desarrollo pre-registrado para `agente` en `authelia/config/db.sqlite3`;
+  el QR local está en `authelia/config/totp-agente.png` y el URI en
+  `authelia/config/totp-agente.txt` (ambos ignorados por Git). No commitearlos y
   regenerarlos/eliminarlos antes de producción.
 
 Generar un hash nuevo de contraseña y actualizarlo en `users.yml`:
@@ -77,8 +77,8 @@ openssl rand -hex 32   # storage.encryption_key
 ## Checklist antes de producción
 
 - [ ] Rotar `OPENROUTER_API_KEY` y `FREELMAPI_API_KEY` si estuvieron expuestas.
-- [ ] Cambiar contraseña de `soporte` en `authelia/config/users.yml`.
-- [ ] Eliminar/regenerar `authelia/config/totp-soporte.*` y el TOTP de desarrollo
+- [ ] Cambiar contraseña de `agente` en `authelia/config/users.yml`.
+- [ ] Eliminar/regenerar `authelia/config/totp-agente.*` y el TOTP de desarrollo
       en `authelia/config/db.sqlite3`.
 - [ ] Reemplazar los tres secretos de `authelia/config/configuration.yml`.
 - [ ] Activar TLS real si el servicio se expone fuera de localhost y reemplazar

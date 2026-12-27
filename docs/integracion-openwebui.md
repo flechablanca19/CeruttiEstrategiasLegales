@@ -27,7 +27,7 @@ No hay modelos locales ni servicio Ollama en el entorno.
 | OpenWebUI | `http://127.0.0.1:9080` (vía Nginx/Authelia) | Login delegado por headers `Remote-*`; volumen `openwebui_data` en `/app/backend/data`. |
 | OpenRouter | API remota | `OPENROUTER_API_KEY` en `.env`; `moonshotai/kimi-k3.2-flash` como default. |
 | FreeLLMAPI | `127.0.0.1:3001` (host) / `freellmapi:3001` (red Docker) | Servicio del compose; config en `./freellmapi/` (ignorado por Git). |
-| Authelia | `http://127.0.0.1:9091` | 2FA TOTP; usuario de desarrollo `soporte`. |
+| Authelia | `http://127.0.0.1:9091` | 2FA TOTP; usuario de desarrollo `agente`. |
 | Nginx | `127.0.0.1:9080` / `9091` | Proxy HTTP local + `auth_request`. |
 
 ## Configuración de proveedores en OpenWebUI

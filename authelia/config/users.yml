@@ -1,10 +1,10 @@
 # Usuarios de Authelia (entorno de desarrollo)
-# Usuario inicial: soporte / soporte  -> CAMBIAR la contraseña en producción.
-# Generar hash nuevo: openssl passwd -6 <nueva_password>
+# Usuario inicial: agente / agente  -> CAMBIAR la contraseña en producción.
+# Generar hash nuevo: authelia crypto hash generate sha2crypt --password <nueva_password> --no-confirm
 users:
-  soporte:
-    displayname: 'Soporte'
-    email: 'soporte@localhost.local'
-    password: '$6$celv1dev$2kko.gLPjrKPq/ceXahs033BGWjavarSFs4NnURobzrRrTRxW/TYxvfnENa5TeJgBXQ6m2EA5xs8RGATzyY8U1'
+  agente:
+    displayname: 'Agente'
+    email: 'agente@localhost.local'
+    password: '$6$rounds=50000$BGcvpxJro8OgjpHK$hBzRfjPaPuXpomxRadHdjw/4eR6cmWIpk6il3KYJ5jqEzH0m9vTBFPterBiBrwtPJU6QK8hRxVIN14hPRO7Zu/'
     groups:
       - admins

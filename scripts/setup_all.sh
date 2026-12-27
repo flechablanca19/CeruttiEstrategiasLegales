@@ -261,9 +261,9 @@ echo -e "${BLUE}Cronjob Backups:${NC} Diario a las 03:00 AM"
 
 echo -e "\n${YELLOW}Credenciales y configuración:${NC}"
 echo -e "  - .env contiene OPENROUTER_API_KEY y FREELMAPI_API_KEY (nunca commitear)"
-echo -e "  - Login único vía Authelia: usuario dev soporte / soporte (CAMBIAR en producción)"
-if [ -f "${PROJECT_ROOT}/authelia/config/totp-soporte.png" ]; then
-    echo -e "  - TOTP dev: escanear ${PROJECT_ROOT}/authelia/config/totp-soporte.png"
+echo -e "  - Login único vía Authelia: usuario dev agente / agente (CAMBIAR en producción)"
+if [ -f "${PROJECT_ROOT}/authelia/config/totp-agente.png" ]; then
+    echo -e "  - TOTP dev: escanear ${PROJECT_ROOT}/authelia/config/totp-agente.png"
 fi
 echo -e "  - OpenWebUI confía en headers Remote-Email/Remote-Name de Authelia"
 echo -e "  - .gitignore bloquea .env, *.key, *.pem, *.db, backups y expedientes"

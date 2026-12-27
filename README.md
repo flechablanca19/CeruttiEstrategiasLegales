@@ -13,7 +13,7 @@ Este entorno está diseñado para funcionar **100% en HTTP local**, sin certific
 
 - **Acceso**: `http://127.0.0.1:9080` (OpenWebUI) y `http://127.0.0.1:9091` (Authelia)
 - **Sin TLS**: Todo el tráfico viaja en claro en localhost; solo para uso en máquina local
-- **2FA/TOTP**: Login con usuario `soporte`/`soporte` + código de 6 dígitos
+- **2FA/TOTP**: Login con usuario `agente`/`agente` + código de 6 dígitos
 - **Modelos**: OpenRouter (`moonshotai/kimi-k3.2-flash` por defecto) + FreeLLMAPI (`auto` y catálogo gratuito)
 
 ## 📋 Índice de Documentación
@@ -174,7 +174,7 @@ El archivo `docker-compose.yml` levanta 4 servicios en una red bridge `celv1_net
 
 ### Credenciales de Desarrollo
 
-- **Usuario Authelia**: `soporte` / `soporte` **(CAMBIAR antes de producción)**
+- **Usuario Authelia**: `agente` / `agente` **(CAMBIAR antes de producción)**
 - **OpenRouter API Key**: configurar en `.env` (se usa `moonshotai/kimi-k3.2-flash`)
 - **FreeLLMAPI API Key**: `FREELMAPI_API_KEY` en `.env` (clave unificada del panel local)
 - **Contraseña SQLite**: sin protección adicional (archivo en `basededatos/`)
@@ -182,8 +182,8 @@ El archivo `docker-compose.yml` levanta 4 servicios en una red bridge `celv1_net
 ### Checklist antes de Producción
 
 - [ ] Rotar `OPENROUTER_API_KEY` si estuvo expuesta
-- [ ] Cambiar contraseña de `soporte` en `authelia/config/users.yml`
-- [ ] Eliminar/regenerar `authelia/config/totp-soporte.*`
+- [ ] Cambiar contraseña de `agente` en `authelia/config/users.yml`
+- [ ] Eliminar/regenerar `authelia/config/totp-agente.*`
 - [ ] Reemplazar los tres secretos de `authelia/config/configuration.yml`
 - [ ] **No exponer este modo fuera de localhost sin TLS**
 - [ ] Restringir puertos publicados (`127.0.0.1:` o firewall)
@@ -210,7 +210,7 @@ chmod 600 .env
 
 # 4. Acceder
 #   - Abrir http://127.0.0.1:9080
-#   - Login: soporte / soporte (dev) + TOTP (QR en authelia/config/totp-soporte.png)
+#   - Login: agente / agente (dev) + TOTP (QR en authelia/config/totp-agente.png)
 #   - Al entrar, OpenWebUI recibe headers Remote-* y hace auto-login
 ```
 

@@ -95,8 +95,8 @@ Flujo de acceso:
 
 1. Abrir **http://127.0.0.1:9080** (sin HTTPS ni advertencias de certificado).
 2. Nginx redirige a **http://127.0.0.1:9091** (portal HTTP local de Authelia).
-3. Iniciar sesión con `soporte` / `soporte` (dev) y el TOTP del QR local
-   `authelia/config/totp-soporte.png`.
+3. Iniciar sesión con `agente` / `agente` (dev) y el TOTP del QR local
+   `authelia/config/totp-agente.png`.
 4. Al volver a `http://127.0.0.1:9080`, OpenWebUI recibe los headers confiables y
    entra automáticamente sin pedir otro login.
 
